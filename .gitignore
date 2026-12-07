@@ -9,3 +9,5 @@ test-results/
 .superpowers/
 *.log
 .turbo/
+apps/app/dist/
+apps/app/.expo/

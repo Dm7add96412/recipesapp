@@ -5,9 +5,9 @@ const origin = typeof window !== 'undefined' && window.location ? window.locatio
 export const authClient = createAuthClient({ baseURL: `${origin}/api/auth` });
 
 /** Sign-up is disabled on the server, so any signed-in user is the admin. */
-export function useSession(): { isAdmin: boolean; loading: boolean } {
-  const { data, isPending } = authClient.useSession();
-  return { isAdmin: !!data?.user, loading: isPending };
+export function useSession(): { isAdmin: boolean; loading: boolean; refresh(): Promise<unknown> } {
+  const { data, isPending, isRefetching, refetch } = authClient.useSession();
+  return { isAdmin: !!data?.user, loading: isPending || isRefetching, refresh: () => refetch() };
 }
 
 export async function signIn(email: string, password: string): Promise<{ ok: boolean }> {

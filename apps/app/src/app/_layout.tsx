@@ -6,6 +6,9 @@ import { QueryProvider } from '../lib/query';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { colors } from '../theme';
+import { registerServiceWorker } from '../lib/serviceWorker';
+
+registerServiceWorker();
 
 export default function RootLayout() {
   const [loaded] = useFonts({ LibreBaskerville_400Regular, LibreBaskerville_700Bold });

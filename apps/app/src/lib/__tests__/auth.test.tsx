@@ -21,14 +21,41 @@ const useSession = auth.useSession as jest.Mock;
 const signIn = auth.signIn as jest.Mock;
 beforeEach(async () => { jest.clearAllMocks(); await i18n.changeLanguage('en'); });
 
-it('redirects to login when no session', async () => {
-  useSession.mockReturnValue({ isAdmin: false, loading: false });
+it('re-checks the session once, then redirects to login when there is none', async () => {
+  const refresh = jest.fn().mockResolvedValue(undefined);
+  useSession.mockReturnValue({ isAdmin: false, loading: false, refresh });
   await render(<AdminGuard><Text>secret</Text></AdminGuard>);
-  expect(screen.getByText('redirect:/login?next=%2Fadmin%2Fproducts')).toBeTruthy();
+  expect(refresh).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText('redirect:/login?next=%2Fadmin%2Fproducts')).toBeTruthy();
   expect(screen.queryByText('secret')).toBeNull();
 });
+it('re-checks only once even though loading flips while it refetches', async () => {
+  let resolve!: () => void;
+  const refresh = jest.fn(() => new Promise<void>((r) => { resolve = r; }));
+  useSession.mockReturnValue({ isAdmin: false, loading: false, refresh });
+  const { rerender } = await render(<AdminGuard><Text>secret</Text></AdminGuard>);
+  useSession.mockReturnValue({ isAdmin: false, loading: true, refresh });
+  await rerender(<AdminGuard><Text>secret</Text></AdminGuard>);
+  useSession.mockReturnValue({ isAdmin: false, loading: false, refresh });
+  await rerender(<AdminGuard><Text>secret</Text></AdminGuard>);
+  resolve();
+  expect(await screen.findByText(/redirect:/)).toBeTruthy();
+  expect(refresh).toHaveBeenCalledTimes(1);
+});
+it('does not redirect when the re-check finds the fresh session (just signed in)', async () => {
+  let resolve!: () => void;
+  const refresh = jest.fn(() => new Promise<void>((r) => { resolve = r; }));
+  useSession.mockReturnValue({ isAdmin: false, loading: false, refresh });
+  const { rerender } = await render(<AdminGuard><Text>secret</Text></AdminGuard>);
+  expect(screen.queryByText(/redirect/)).toBeNull();
+  useSession.mockReturnValue({ isAdmin: true, loading: false, refresh });
+  await rerender(<AdminGuard><Text>secret</Text></AdminGuard>);
+  resolve();
+  expect(await screen.findByText('secret')).toBeTruthy();
+  expect(screen.queryByText(/redirect/)).toBeNull();
+});
 it('renders children for the admin and nothing while loading', async () => {
-  useSession.mockReturnValue({ isAdmin: false, loading: true });
+  useSession.mockReturnValue({ isAdmin: false, loading: true, refresh: jest.fn() });
   const { rerender } = await render(<AdminGuard><Text>secret</Text></AdminGuard>);
   expect(screen.queryByText(/redirect|secret/)).toBeNull();
   useSession.mockReturnValue({ isAdmin: true, loading: false });
