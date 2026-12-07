@@ -48,10 +48,10 @@ const styles = StyleSheet.create({
   bar: {
     marginTop: -12, marginHorizontal: -12, marginBottom: 12, paddingHorizontal: 16, paddingVertical: 8,
     backgroundColor: colors.paper, borderBottomWidth: 1, borderBottomColor: colors.line,
-    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12,
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 12,
   },
   site: { color: colors.rule, fontSize: 14, textDecorationLine: 'underline', fontFamily: fonts.serif },
-  items: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, flexShrink: 1, maxWidth: '100%' },
+  items: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, flexShrink: 1, maxWidth: '100%' },
   item: {
     color: colors.ink, fontSize: 14, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 4,
     borderWidth: 1, borderColor: colors.line, textDecorationLine: 'none',
