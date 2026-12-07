@@ -5,11 +5,20 @@ import { requireAdmin, type AdminEnv } from './middleware/requireAdmin';
 import { HttpError } from './http';
 import { publicFoodRoutes, adminFoodRoutes } from './routes/foods';
 import { publicGroupRoutes, adminGroupRoutes } from './routes/groups';
+import { publicRecipeRoutes, adminRecipeRoutes } from './routes/recipes';
+import { recalculateRecipes } from './services/recipes';
 
 export interface AppHooks { onFoodsChanged?(foodIds: string[]): Promise<void> }
 export interface AppDeps { db: Db; auth: Auth; hooks?: AppHooks }
 
-export function createApp(deps: AppDeps): Hono {
+export function createApp(input: AppDeps): Hono {
+  const deps: AppDeps = {
+    ...input,
+    hooks: {
+      onFoodsChanged: input.hooks?.onFoodsChanged
+        ?? (async (foodIds) => { await recalculateRecipes(input.db, { foodIds }); }),
+    },
+  };
   const app = new Hono();
   const api = new Hono();
   api.get('/health', (c) => c.json({ ok: true }));
@@ -17,12 +26,14 @@ export function createApp(deps: AppDeps): Hono {
 
   api.route('/foods', publicFoodRoutes(deps));
   api.route('/groups', publicGroupRoutes(deps));
+  api.route('/recipes', publicRecipeRoutes(deps));
 
   const admin = new Hono<AdminEnv>();
   admin.use('*', requireAdmin(deps.auth));
   admin.get('/ping', (c) => c.json({ ok: true }));
   admin.route('/foods', adminFoodRoutes(deps));
   admin.route('/groups', adminGroupRoutes(deps));
+  admin.route('/recipes', adminRecipeRoutes(deps));
   api.route('/admin', admin);
 
   api.notFound((c) => c.json({ error: 'not_found' }, 404));

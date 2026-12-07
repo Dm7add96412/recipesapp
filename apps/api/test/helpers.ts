@@ -4,7 +4,10 @@ import { createDb, type Db } from '../src/db/client';
 import { createApp, type AppHooks } from '../src/app';
 import { createAuth, authOptionsFromEnv } from '../src/auth';
 import { ensureAdmin } from '../src/seed';
-import { foods, recipes, recipeIngredients, recipeSteps } from '../src/db/schema';
+import { eq } from 'drizzle-orm';
+import { foods, recipes } from '../src/db/schema';
+import { saveRecipe } from '../src/services/recipes';
+import { recipeInputSchema } from '@recipes/shared';
 import type { LocalizedText } from '@recipes/shared';
 
 export interface TestContext { app: Hono; db: Db; close(): Promise<void> }
@@ -57,10 +60,12 @@ export function client(app: Hono, cookie?: string) {
   };
 }
 
-/** Inserts a minimal recipe row using a food directly (bypasses services). */
+/** Saves a minimal recipe using a food, through the real service. */
 export async function insertRecipeUsing(db: Db, foodId: string, r: { slug: string; title: LocalizedText }) {
-  const [rec] = await db.insert(recipes).values({ slug: r.slug, title: r.title, servings: 1, totalMinutes: 5, category: 'snack' }).returning();
-  await db.insert(recipeIngredients).values({ recipeId: rec!.id, position: 0, foodId, amount: 100, unit: 'g', grams: 100 });
-  await db.insert(recipeSteps).values({ recipeId: rec!.id, position: 0, text: { en: 'Eat.' } });
-  return rec!;
+  const saved = await saveRecipe(db, recipeInputSchema.parse({
+    title: r.title, servings: 1, totalMinutes: 5, equipment: [], category: 'snack',
+    ingredients: [{ foodId, amount: 100, unit: 'g' }], steps: [{ text: { en: 'Eat.' } }],
+  }));
+  await db.update(recipes).set({ slug: r.slug }).where(eq(recipes.id, saved.id));
+  return saved;
 }
