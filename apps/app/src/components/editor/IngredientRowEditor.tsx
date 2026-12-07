@@ -1,0 +1,119 @@
+import { useState } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { availableUnits, parseAmount, pickText, unitLabel, type FoodSummary, type UnitTarget } from '@recipes/shared';
+import { useLang } from '../../lib/i18n';
+import { lineGrams, type DraftLine } from '../../hooks/useRecipeDraft';
+import { FoodAutocomplete } from '../FoodAutocomplete';
+import { NewProductDialog } from '../products/NewProductDialog';
+import { LocalizedTextField } from './LocalizedTextField';
+import { ToggleChip } from '../Chip';
+import { Field } from '../Field';
+import { LangBadge } from '../LangBadge';
+import { colors, fonts } from '../../theme';
+
+const ALL: UnitTarget[] = (['g', 'kg', 'ml', 'dl', 'l', 'tsp', 'tbsp'] as const).map((unit) => ({ unit }));
+
+export function unitOptions(line: DraftLine): UnitTarget[] {
+  const portions: UnitTarget[] = (line.food?.conversion.portions ?? []).map((p) => ({ unit: 'portion', portionKey: p.key }));
+  if (!line.food || !line.unit) return [...ALL, ...portions];
+  const opts = availableUnits({ amount: 1, unit: line.unit, ...(line.portionKey ? { portionKey: line.portionKey } : {}) }, line.food.conversion);
+  return opts.length ? opts : [...ALL, ...portions];
+}
+
+function adoptFood(line: DraftLine, food: FoodSummary): Partial<DraftLine> {
+  const keepPortion = line.unit === 'portion' && food.conversion.portions.some((p) => p.key === line.portionKey);
+  return {
+    food, needsAttention: false, candidates: undefined,
+    ...(line.unit === 'portion' && !keepPortion ? { unit: food.conversion.portions[0] ? 'portion' : null, portionKey: food.conversion.portions[0]?.key } : {}),
+  };
+}
+
+export function IngredientRowEditor({ line, index, count, onChange, onRemove, onMove }: {
+  line: DraftLine; index: number; count: number; onChange(p: Partial<DraftLine>): void; onRemove(): void; onMove(delta: number): void;
+}) {
+  const { t } = useTranslation();
+  const { lang } = useLang();
+  const [creating, setCreating] = useState<string | null>(null);
+  const name = pickText(line.food?.name, lang);
+  const amount = parseAmount(line.amountText);
+  const weightUnknown = !!line.food && !!line.unit && amount !== null && lineGrams(line) === null;
+
+  return (
+    <View style={[styles.row, line.needsAttention && styles.attention]}>
+      <View style={styles.top}>
+        <Text style={styles.num}>{index + 1}.</Text>
+        <View style={styles.flex}>
+          {line.food ? (
+            <View style={styles.chosen}>
+              <Text style={styles.name}>{name?.text}</Text>
+              {name?.isFallback && <LangBadge lang={name.lang} />}
+              <Text style={styles.source}>{t(`source.${line.food.source}`)}</Text>
+              <Pressable onPress={() => onChange({ food: null })} accessibilityRole="button"><Text style={styles.link}>{t('editor.change')}</Text></Pressable>
+            </View>
+          ) : (
+            <FoodAutocomplete onSelect={(f) => onChange(adoptFood(line, f))} onCreateNew={(typed) => setCreating(typed)} />
+          )}
+        </View>
+        <View style={styles.actions}>
+          <Pressable onPress={() => onMove(-1)} disabled={index === 0} accessibilityLabel={t('editor.moveUp')}><Text style={styles.icon}>↑</Text></Pressable>
+          <Pressable onPress={() => onMove(1)} disabled={index === count - 1} accessibilityLabel={t('editor.moveDown')}><Text style={styles.icon}>↓</Text></Pressable>
+          <Pressable onPress={onRemove} accessibilityLabel={t('editor.remove')}><Text style={[styles.icon, styles.danger]}>×</Text></Pressable>
+        </View>
+      </View>
+      {line.needsAttention && line.originalText && (
+        <View style={styles.attentionBox}>
+          <Text style={styles.attentionText}>{t('editor.needsAttention', { text: line.originalText })}</Text>
+          <View style={styles.chips}>
+            {(line.candidates ?? []).map((c) => (
+              <ToggleChip key={c.id} label={pickText(c.name, lang)?.text ?? '?'} selected={false} onPress={() => onChange(adoptFood(line, c))} />
+            ))}
+          </View>
+        </View>
+      )}
+      <View style={styles.amountRow}>
+        <View style={styles.amount}>
+          <Field label={t('editor.amount')} value={line.amountText} inputMode="decimal" onChangeText={(v) => onChange({ amountText: v })} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.label}>{t('editor.unit')}</Text>
+          <View style={styles.chips}>
+            {unitOptions(line).map((o) => {
+              const portion = o.unit === 'portion' ? line.food?.conversion.portions.find((p) => p.key === o.portionKey) : undefined;
+              const selected = line.unit === o.unit && (o.unit !== 'portion' || line.portionKey === o.portionKey);
+              return <ToggleChip key={`${o.unit}-${o.portionKey ?? ''}`} label={unitLabel(o.unit, lang, portion)} selected={selected}
+                onPress={() => onChange({ unit: o.unit, portionKey: o.portionKey })} />;
+            })}
+            {line.unit && <ToggleChip label={t('editor.clearUnit')} selected={false} onPress={() => onChange({ unit: null, portionKey: undefined })} />}
+          </View>
+          {weightUnknown && <Text style={styles.warn}>{t('editor.weightUnknown')}</Text>}
+        </View>
+      </View>
+      <LocalizedTextField label={t('editor.note')} value={line.note} onChange={(note) => onChange({ note })} />
+      <NewProductDialog visible={creating !== null} initialName={creating ?? ''} onClose={() => setCreating(null)}
+        onCreated={(f) => { setCreating(null); onChange(adoptFood(line, f)); }} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { gap: 8, padding: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 4, backgroundColor: colors.paper },
+  attention: { borderColor: colors.rule, borderWidth: 2 },
+  top: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
+  num: { fontFamily: fonts.serifBold, color: colors.rule, fontSize: 16, paddingTop: 8 },
+  flex: { flex: 1 },
+  chosen: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 6 },
+  name: { fontFamily: fonts.serifBold, fontSize: 16, color: colors.ink },
+  source: { fontSize: 11, color: colors.inkSoft, borderWidth: 1, borderColor: colors.line, borderRadius: 3, paddingHorizontal: 4 },
+  link: { color: colors.rule, textDecorationLine: 'underline' },
+  actions: { flexDirection: 'row', gap: 10, paddingTop: 6 },
+  icon: { fontSize: 18, color: colors.ink },
+  danger: { color: colors.danger },
+  attentionBox: { gap: 6 },
+  attentionText: { color: colors.rule, fontStyle: 'italic' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  amountRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  amount: { width: 100 },
+  label: { fontFamily: fonts.serifBold, fontSize: 14, color: colors.ink, marginBottom: 4 },
+  warn: { color: colors.rule, fontSize: 12, marginTop: 4 },
+});
