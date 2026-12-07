@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  calculateNutrition, parseAmount, recipeInputSchema, toGrams, formatAmount,
+  calculateNutrition, parseAmount, recipeInputSchema, toGrams,
   type Category, type Equipment, type FoodSummary, type ImportDraft, type LocalizedText, type MatchResult,
   type NutritionResult, type RecipeDetail, type RecipeInput, type Unit,
 } from '@recipes/shared';
@@ -14,6 +14,8 @@ export interface DraftLine {
   note?: LocalizedText;
   needsAttention: boolean;
   originalText?: string;
+  /** The ingredient name from an import, used to prefill a new product. */
+  importedName?: string;
   candidates?: FoodSummary[];
 }
 export interface DraftStep { text: LocalizedText; timerText: string }
@@ -36,7 +38,8 @@ export interface ImportDraftWithMatches { draft: ImportDraft; matches: MatchResu
 const emptyLine = (): DraftLine => ({ food: null, amountText: '', unit: null, needsAttention: false });
 const emptyStep = (): DraftStep => ({ text: {}, timerText: '' });
 const num = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n));
-const amountText = (n: number, unit: Unit) => formatAmount(n, unit, 'en');
+/** Editable text for a stored amount: lossless (up to 4 decimals), never the rounded display form. */
+const amountText = (n: number, _unit?: Unit) => String(Math.round(n * 10000) / 10000);
 
 /** Drops empty languages; returns undefined when nothing is left. */
 export function cleanText(t: LocalizedText | undefined): LocalizedText | undefined {
@@ -77,6 +80,7 @@ function fromInitial(initial?: RecipeDetail | ImportDraftWithMatches): Draft {
           ...(ing.note ? { note: ing.note } : {}),
           needsAttention: ing.needsAttention || !food,
           originalText: ing.originalText,
+          importedName: ing.name,
           ...(candidates ? { candidates } : {}),
         };
       }),

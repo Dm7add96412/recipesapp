@@ -39,7 +39,9 @@ export function FoodAutocomplete({ onSelect, onCreateNew, groups, onSelectGroup,
       .slice(0, 3)
       .map((group) => ({ kind: 'group', group }));
     const foodRows: Row[] = results.map((food) => ({ kind: 'food', food }));
-    const newRow: Row[] = !loading && results.length === 0 && onCreateNew ? [{ kind: 'new', name: term }] : [];
+    // Fuzzy hits are common for brand products, so creating a new product is always offered (last).
+    const exact = results.some((r) => [r.name.en, r.name.fi].some((n) => n && fold(n) === f));
+    const newRow: Row[] = !loading && !exact && onCreateNew ? [{ kind: 'new', name: term }] : [];
     return [...groupRows, ...foodRows, ...newRow];
   }, [term, groups, results, loading, onCreateNew]);
 

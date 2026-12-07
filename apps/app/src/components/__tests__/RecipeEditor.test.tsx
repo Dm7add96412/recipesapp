@@ -77,3 +77,18 @@ it('missing nutrients block product creation, missing optional ones do not', asy
     per100g: { kcal: 370, protein: 80, carbs: 5, fat: 2.5, sugar: null, satFat: null, fibre: null, salt: null },
   }));
 });
+
+it('a flagged import line can be created as a new product right from the attention box', async () => {
+  const onLine = jest.fn();
+  const created = food({ source: 'custom', name: { en: 'sugar-free syrup' } });
+  apiSend.mockResolvedValue(created);
+  await render(<Harness onLine={onLine} initial={{ food: null, amountText: '2', unit: 'tbsp', needsAttention: true,
+    originalText: '2 tbsp sugar-free syrup', importedName: 'sugar-free syrup', candidates: [] }} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add “sugar-free syrup” as new product' }));
+  expect(screen.getByDisplayValue('sugar-free syrup')).toBeTruthy();
+  for (const [label, v] of [['Energy', '5'], ['Protein', '0'], ['Carbohydrates', '1'], ['Fat', '0']] as const) {
+    await fireEvent.changeText(screen.getByLabelText(`${label} (per 100 g)`), v);
+  }
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(onLine).toHaveBeenLastCalledWith(expect.objectContaining({ food: created, needsAttention: false }));
+});

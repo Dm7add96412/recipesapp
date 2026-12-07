@@ -88,3 +88,14 @@ it('moves and removes lines', async () => {
   await act(async () => { result.current.removeLine(0); });
   expect(result.current.draft.lines.map((l) => l.amountText)).toEqual(['a']);
 });
+
+it('editing a recipe keeps amounts exactly (no display rounding written back)', async () => {
+  const r = recipe({ ingredients: [
+    { position: 0, food: cheese, amount: 0.25, unit: 'tsp', portionKey: null, grams: null, note: null },
+    { position: 1, food: cheese, amount: 12.5, unit: 'g', portionKey: null, grams: 12.5, note: null },
+    { position: 2, food: cheese, amount: 0.125, unit: 'l', portionKey: null, grams: null, note: null },
+  ] });
+  const { result } = await renderHook(() => useRecipeDraft(r));
+  const out = result.current.toInput();
+  expect(out.ok && out.input.ingredients.map((i) => i.amount)).toEqual([0.25, 12.5, 0.125]);
+});

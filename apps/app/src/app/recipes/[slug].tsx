@@ -74,9 +74,10 @@ export default function RecipePage() {
           </Pressable>
         ))}
       </View>
-      {tab === 'ingredients' && <IngredientsTab recipe={recipe} servings={s} />}
-      {tab === 'steps' && <StepsTab recipe={recipe} />}
-      {tab === 'nutrition' && <NutritionTab recipe={recipe} />}
+      {/* All tabs stay mounted so running timers, ticked steps and unit choices survive tab switches. */}
+      <View style={tab === 'ingredients' ? undefined : styles.hidden}><IngredientsTab recipe={recipe} servings={s} /></View>
+      <View style={tab === 'steps' ? undefined : styles.hidden}><StepsTab recipe={recipe} /></View>
+      <View style={tab === 'nutrition' ? undefined : styles.hidden}><NutritionTab recipe={recipe} /></View>
       {pickText(recipe.notes, lang) && <Muted style={styles.notes}>{pickText(recipe.notes, lang)!.text}</Muted>}
     </PageFrame>
   );
@@ -97,4 +98,5 @@ const styles = StyleSheet.create({
   tabText: { fontFamily: fonts.serif, fontSize: 16, color: colors.inkSoft },
   tabTextActive: { fontFamily: fonts.serifBold, color: colors.ink },
   notes: { marginTop: 20, fontStyle: 'italic' },
+  hidden: { display: 'none' },
 });

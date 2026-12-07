@@ -73,3 +73,14 @@ it('lists matching groups first when given', async () => {
   await fireEvent.press(screen.getByText('Chicken eggs'));
   expect(onSelectGroup).toHaveBeenCalledWith(expect.objectContaining({ id: 'g1' }));
 });
+
+it('still offers Add as new product when only fuzzy matches come back', async () => {
+  const onCreateNew = jest.fn();
+  apiGet.mockResolvedValue([food({ name: { en: 'Golden syrup' }, matchKind: 'fuzzy' })]);
+  await render(<FoodAutocomplete onSelect={jest.fn()} onCreateNew={onCreateNew} />);
+  await type('sugar-free syrup');
+  await flush();
+  expect(screen.getByText('Golden syrup')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Add “sugar-free syrup” as new product'));
+  expect(onCreateNew).toHaveBeenCalledWith('sugar-free syrup');
+});

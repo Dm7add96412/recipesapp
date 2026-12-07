@@ -9,6 +9,7 @@ import { NewProductDialog } from '../products/NewProductDialog';
 import { LocalizedTextField } from './LocalizedTextField';
 import { ToggleChip } from '../Chip';
 import { Field } from '../Field';
+import { Button } from '../Button';
 import { LangBadge } from '../LangBadge';
 import { colors, fonts } from '../../theme';
 
@@ -69,6 +70,10 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
               <ToggleChip key={c.id} label={pickText(c.name, lang)?.text ?? '?'} selected={false} onPress={() => onChange(adoptFood(line, c))} />
             ))}
           </View>
+          {line.importedName && (
+            <Button label={t('search.addNew', { name: line.importedName })} variant="secondary" style={styles.left}
+              onPress={() => setCreating(line.importedName!)} />
+          )}
         </View>
       )}
       <View style={styles.amountRow}>
@@ -116,4 +121,5 @@ const styles = StyleSheet.create({
   amount: { width: 100 },
   label: { fontFamily: fonts.serifBold, fontSize: 14, color: colors.ink, marginBottom: 4 },
   warn: { color: colors.rule, fontSize: 12, marginTop: 4 },
+  left: { alignSelf: 'flex-start' },
 });
