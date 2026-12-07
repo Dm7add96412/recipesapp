@@ -1,0 +1,58 @@
+import { useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { useTranslation } from 'react-i18next';
+import { applyRecipeTexts, buildTranslationPrompt, extractRecipeTexts, parseTranslationResponse } from '@recipes/shared';
+import type { RecipeDraftApi } from '../../hooks/useRecipeDraft';
+import { Field } from '../Field';
+import { Button } from '../Button';
+import { ToggleChip } from '../Chip';
+import { Heading } from '../Typography';
+import { colors } from '../../theme';
+
+/** Copy-prompt translation: only the draft changes, nothing is saved. */
+export function TranslationPromptPanel({ d }: { d: RecipeDraftApi }) {
+  const { t } = useTranslation();
+  const [answer, setAnswer] = useState('');
+  const [overwrite, setOverwrite] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [status, setStatus] = useState<string | null>(null);
+  const { draft } = d;
+  const bearing = { title: draft.title, intro: draft.intro, notes: draft.notes, steps: draft.steps, ingredients: draft.lines };
+
+  const copy = async () => {
+    await Clipboard.setStringAsync(buildTranslationPrompt(extractRecipeTexts(bearing)));
+    setStatus(t('import.copied'));
+  };
+  const apply = () => {
+    const res = parseTranslationResponse(answer, { steps: draft.steps.length, ingredients: draft.lines.length });
+    if (!res.ok) { setErrors(res.errors); setStatus(null); return; }
+    const next = applyRecipeTexts(bearing, res.texts, { overwrite });
+    d.setTexts({ title: next.title, intro: next.intro ?? {}, notes: next.notes ?? {}, steps: next.steps, lines: next.ingredients });
+    setErrors([]);
+    setAnswer('');
+    setStatus(t('translate.applied'));
+  };
+
+  return (
+    <View style={styles.box}>
+      <Heading>{t('translate.title')}</Heading>
+      <Button label={t('translate.copyPrompt')} variant="secondary" onPress={copy} style={styles.left} />
+      <Field label={t('translate.paste')} value={answer} onChangeText={setAnswer} multiline />
+      <View style={styles.row}>
+        <ToggleChip label={t('translate.overwrite')} selected={overwrite} onPress={() => setOverwrite((o) => !o)} />
+        <Button label={t('translate.apply')} onPress={apply} disabled={!answer.trim()} />
+      </View>
+      {errors.map((e) => <Text key={e} style={styles.error}>{e}</Text>)}
+      {status && <Text style={styles.ok}>{status}</Text>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
+  left: { alignSelf: 'flex-start' },
+  row: { flexDirection: 'row', gap: 10, alignItems: 'center', flexWrap: 'wrap' },
+  error: { color: colors.danger },
+  ok: { color: colors.ok },
+});

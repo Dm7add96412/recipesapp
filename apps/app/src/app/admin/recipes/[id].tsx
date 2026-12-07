@@ -8,6 +8,7 @@ import { useLang } from '../../../lib/i18n';
 import { PageFrame } from '../../../components/PageFrame';
 import { Title, Body } from '../../../components/Typography';
 import { RecipeEditor } from '../../../components/editor/RecipeEditor';
+import { TranslationPromptPanel } from '../../../components/editor/TranslationPromptPanel';
 import { colors } from '../../../theme';
 
 export default function EditRecipe() {
@@ -24,7 +25,7 @@ export default function EditRecipe() {
   return (
     <PageFrame>
       <Title>{pickText(q.data.title, lang)?.text}</Title>
-      <RecipeEditor key={q.data.updatedAt} initial={q.data} recipeId={q.data.id} />
+      <RecipeEditor key={q.data.updatedAt} initial={q.data} recipeId={q.data.id} extra={(d) => <TranslationPromptPanel d={d} />} />
     </PageFrame>
   );
 }
