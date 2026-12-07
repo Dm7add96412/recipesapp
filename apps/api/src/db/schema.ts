@@ -99,3 +99,4 @@ export const fineliSyncs = pgTable('fineli_syncs', {
   counts: jsonb('counts').$type<SyncCounts | null>(),
   error: text('error'),
 });
+export * from './auth-schema';
