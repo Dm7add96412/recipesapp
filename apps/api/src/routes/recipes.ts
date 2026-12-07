@@ -1,11 +1,17 @@
 import { Hono } from 'hono';
-import { recipeInputSchema } from '@recipes/shared';
+import { recipeInputSchema, fromFilterQuery } from '@recipes/shared';
+import { listRecipes } from '../services/recipeQuery';
 import type { AppDeps } from '../app';
 import { parseBody, idParam, HttpError } from '../http';
 import { saveRecipe, getRecipeBySlug, getRecipeById, deleteRecipe } from '../services/recipes';
 
 export function publicRecipeRoutes(deps: AppDeps) {
   const r = new Hono();
+  r.get('/', async (c) => {
+    const query = c.req.query();
+    const lang = query.lang === 'fi' ? 'fi' : 'en';
+    return c.json({ recipes: await listRecipes(deps.db, fromFilterQuery(query), lang) });
+  });
   r.get('/:slug', async (c) => {
     const rec = await getRecipeBySlug(deps.db, c.req.param('slug'));
     if (!rec) throw new HttpError(404, { error: 'not_found' });
