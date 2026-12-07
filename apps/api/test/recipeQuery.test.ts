@@ -9,7 +9,7 @@ let ctx: TestContext; let anon: ReturnType<typeof client>;
 let milk: string; let egg: string; let flour: string; let dairy: string; let eggGroup: string;
 
 const save = (over: Record<string, unknown>) => saveRecipe(ctx.db, recipeInputSchema.parse({
-  servings: 1, totalMinutes: 10, equipment: [], category: 'snack', steps: [{ text: { en: 'Go.' } }], ...over,
+  servings: 1, totalMinutes: 10, equipment: [], category: 'sweet', steps: [{ text: { en: 'Go.' } }], ...over,
 }));
 
 beforeAll(async () => {

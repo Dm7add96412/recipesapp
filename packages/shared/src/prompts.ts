@@ -10,7 +10,7 @@ const EXAMPLE = {
   activeMinutes: 5,
   chillMinutes: 60,
   equipment: [],
-  category: 'snack',
+  category: 'sweet',
   tags: ['protein', 'no-bake'],
   ingredients: [
     { name: 'rahka', amount: 250, unit: 'g' },
@@ -34,7 +34,7 @@ export function buildImportPrompt(): string {
     '- Ingredient "name" is a plain food name (e.g. "raejuusto", "egg"), without amounts or preparation words. Put extra details in "note".',
     '- If an amount is unknown (e.g. "a pinch"), use "amount": null and "unit": null.',
     '- Fill in "equipment" (any of: oven, microwave, stovetop, blender; empty list if no cooking is needed), "chillMinutes" (time in the fridge or resting) and "totalMinutes" when the text implies them.',
-    '- "category" is one of: breakfast, main, side, dessert, snack, drink, baking, other.',
+    '- "category" is either "salty" or "sweet".',
     '- Do not include nutrition values.',
     '- Reply with JSON only, in exactly this shape:',
     '',

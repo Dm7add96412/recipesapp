@@ -13,7 +13,8 @@
     "delete": "Poista",
     "confirmDelete": "Poistetaanko pysyvästi?",
     "clear": "Tyhjennä",
-    "close": "Sulje"
+    "close": "Sulje",
+    "logIn": "Kirjaudu"
   },
   "lang": {
     "en": "English",
@@ -39,14 +40,8 @@
     "none": "Ei kypsennystä"
   },
   "category": {
-    "breakfast": "Aamiainen",
-    "main": "Pääruoka",
-    "side": "Lisuke",
-    "dessert": "Jälkiruoka",
-    "snack": "Välipala",
-    "drink": "Juoma",
-    "baking": "Leivonta",
-    "other": "Muu"
+    "salty": "Suolainen",
+    "sweet": "Makea"
   },
   "nutrients": {
     "kcal": "Energia",
@@ -121,7 +116,9 @@
     "products": "Tuotteet",
     "groups": "Ryhmät",
     "recipes": "Reseptit",
-    "missingTranslation": "Puuttuu {{langs}}"
+    "missingTranslation": "Puuttuu {{langs}}",
+    "overview": "Yleiskatsaus",
+    "viewSite": "← Reseptit"
   },
   "editor": {
     "title": "Nimi",

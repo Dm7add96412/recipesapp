@@ -13,7 +13,8 @@
     "delete": "Delete",
     "confirmDelete": "Delete permanently?",
     "clear": "Clear",
-    "close": "Close"
+    "close": "Close",
+    "logIn": "Log in"
   },
   "lang": {
     "en": "English",
@@ -39,14 +40,8 @@
     "none": "No cooking"
   },
   "category": {
-    "breakfast": "Breakfast",
-    "main": "Main course",
-    "side": "Side dish",
-    "dessert": "Dessert",
-    "snack": "Snack",
-    "drink": "Drink",
-    "baking": "Baking",
-    "other": "Other"
+    "salty": "Salty",
+    "sweet": "Sweet"
   },
   "nutrients": {
     "kcal": "Energy",
@@ -121,7 +116,9 @@
     "products": "Products",
     "groups": "Groups",
     "recipes": "Recipes",
-    "missingTranslation": "Missing {{langs}}"
+    "missingTranslation": "Missing {{langs}}",
+    "overview": "Overview",
+    "viewSite": "← Recipes"
   },
   "editor": {
     "title": "Title",

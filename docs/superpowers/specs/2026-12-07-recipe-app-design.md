@@ -164,7 +164,7 @@ A pnpm workspace monorepo:
 - `id`, `slug`, `title` `{en, fi}`, `intro` `{en, fi}` (short text), `servings`
 - `total_minutes`, `active_minutes`, `chill_minutes`. Chill/rest time is kept separate, e.g. "fridge 60 min".
 - `equipment`: a set from {`oven`, `microwave`, `stovetop`, `blender`}. An empty set means "no cooking".
-- `category` (breakfast / main / dessert / snack / drink…) and free `tags`
+- `category`: salty or sweet (owner's choice, 2026-12-07), and free `tags`
 - `notes` `{en, fi}` (optional)
 - Cached nutrition per serving: `kcal`, `carbs_g`, `protein_g`, `fat_g`, `sugar_g`, `fibre_g`, `salt_g`. These are recalculated on every recipe save and whenever a food used by the recipe changes. They exist so filters are plain SQL range queries.
 - `nutrition_complete` (boolean) and `nutrition_missing` (list of ingredient lines and nutrients that couldn't be counted). See "Missing nutrition data" below.

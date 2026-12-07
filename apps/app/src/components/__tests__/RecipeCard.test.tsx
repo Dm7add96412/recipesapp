@@ -6,7 +6,7 @@ jest.mock('expo-router', () => ({ Link: ({ children }: { children: React.ReactNo
 
 const summary = {
   id: 'r1', slug: 'oats', title: { en: 'Overnight oats' }, totalMinutes: 5, chillMinutes: 480, equipment: [],
-  category: 'breakfast' as const, perServing: { kcal: 210, protein: 12, carbs: 30 }, incomplete: [], missingLangs: ['fi' as const],
+  category: 'salty' as const, perServing: { kcal: 210, protein: 12, carbs: 30 }, incomplete: [], missingLangs: ['fi' as const],
 };
 beforeEach(async () => { await i18n.changeLanguage('en'); });
 

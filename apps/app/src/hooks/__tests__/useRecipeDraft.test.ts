@@ -32,7 +32,7 @@ it('amount accepts decimal comma', async () => {
   await act(async () => {
     result.current.setTitle({ en: 'Cake' });
     result.current.setTotalText('30');
-    result.current.setCategory('baking');
+    result.current.setCategory('sweet');
     result.current.addLine();
     result.current.updateLine(0, { food: cheese, amountText: '1,5', unit: 'kg' });
     result.current.addStep();

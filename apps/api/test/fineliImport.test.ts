@@ -26,7 +26,7 @@ const ds = (list: FineliFood[], classes = [{ code: 'EGG', nameFi: 'Kananmunat', 
   ({ version: '20.0', foods: list, classes });
 const byFineliId = async (id: number) => (await ctx.db.select().from(foods).where(eq(foods.fineliId, id)))[0]!;
 const recipeWith = (foodId: string) => saveRecipe(ctx.db, recipeInputSchema.parse({ title: { en: 'R' }, servings: 1, totalMinutes: 1,
-  equipment: [], category: 'snack', ingredients: [{ foodId, amount: 100, unit: 'g' }], steps: [{ text: { en: 'Go' } }] }));
+  equipment: [], category: 'sweet', ingredients: [{ foodId, amount: 100, unit: 'g' }], steps: [{ text: { en: 'Go' } }] }));
 
 it('adds then updates without touching overrides', async () => {
   expect(await importFineliDataset(ctx.db, ds([food(1, { kcal: 50 })]))).toMatchObject({ added: 1, updated: 0 });

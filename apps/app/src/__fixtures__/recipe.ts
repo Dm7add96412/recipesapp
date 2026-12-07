@@ -12,7 +12,7 @@ export function food(over: Partial<FoodSummary> = {}): FoodSummary {
 export function recipe(over: Partial<RecipeDetail> = {}): RecipeDetail {
   return {
     id: 'r1', slug: 'cheese-thing', title: { en: 'Cheese thing', fi: 'Juustojuttu' }, servings: 2,
-    totalMinutes: 20, activeMinutes: 10, chillMinutes: 0, equipment: ['oven'], category: 'main', tags: [],
+    totalMinutes: 20, activeMinutes: 10, chillMinutes: 0, equipment: ['oven'], category: 'salty', tags: [],
     nutrition: { perServing: { ...full }, incomplete: [], missing: [] }, missingLangs: [],
     ingredients: [{ position: 0, food: food(), amount: 200, unit: 'g', portionKey: null, grams: 200, note: null }],
     steps: [{ position: 0, text: { en: 'Mix.', fi: 'Sekoita.' }, timerMinutes: null }],

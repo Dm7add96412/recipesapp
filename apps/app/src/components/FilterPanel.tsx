@@ -48,7 +48,9 @@ function NumberField({ label, value, onChange }: { label: string; value?: number
 const CHILL_OPTIONS = [0, 30, 60, 240];
 const TOTAL_OPTIONS = [15, 30, 60, 120];
 
-export function FilterPanel({ value, onChange, groups }: { value: RecipeFilter; onChange(f: RecipeFilter): void; groups: GroupSummary[] }) {
+export function FilterPanel({ value, onChange, groups, columns }: {
+  value: RecipeFilter; onChange(f: RecipeFilter): void; groups: GroupSummary[]; /** Lay fields out in columns (wide screens). */ columns?: boolean;
+}) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const [foodNames, setFoodNames] = useState<Record<string, LocalizedText>>({});
@@ -69,7 +71,7 @@ export function FilterPanel({ value, onChange, groups }: { value: RecipeFilter; 
   const remove = (key: IdKey, id: string) => set({ [key]: (value[key] ?? []).filter((x) => x !== id) });
 
   const nutrientRow = (label: string, min: NumKey, max: NumKey) => (
-    <View style={styles.field}>
+    <View style={[styles.field, columns && styles.col]}>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.row}>
         <NumberField label={`${label} ${t('filters.min')}`} value={value[min]} onChange={(v) => set({ [min]: v })} />
@@ -84,7 +86,7 @@ export function FilterPanel({ value, onChange, groups }: { value: RecipeFilter; 
     const groupKey: IdKey = mode === 'include' ? 'includeGroups' : 'excludeGroups';
     const label = t(`filters.${mode}`);
     return (
-      <View style={styles.field}>
+      <View style={[styles.field, columns && styles.col]}>
         <Text style={styles.label}>{label}</Text>
         <View style={styles.chips}>
           {(value[groupKey] ?? []).map((id) => {
@@ -107,11 +109,11 @@ export function FilterPanel({ value, onChange, groups }: { value: RecipeFilter; 
   };
 
   return (
-    <View style={styles.panel}>
+    <View style={[styles.panel, columns && styles.grid]}>
       {nutrientRow(t('filters.kcal'), 'kcalMin', 'kcalMax')}
       {nutrientRow(t('filters.carbs'), 'carbsMin', 'carbsMax')}
       {nutrientRow(t('filters.protein'), 'proteinMin', 'proteinMax')}
-      <View style={styles.field}>
+      <View style={[styles.field, columns && styles.col]}>
         <Text style={styles.label}>{t('filters.equipment')}</Text>
         <View style={styles.chips}>
           <ToggleChip label={t('equipment.none')} selected={!!value.noCooking} onPress={() => set({ noCooking: !value.noCooking })} />
@@ -122,7 +124,7 @@ export function FilterPanel({ value, onChange, groups }: { value: RecipeFilter; 
           })}
         </View>
       </View>
-      <View style={styles.field}>
+      <View style={[styles.field, columns && styles.col]}>
         <Text style={styles.label}>{t('filters.maxChill')}</Text>
         <View style={styles.chips}>
           <ToggleChip label={t('filters.any')} selected={value.maxChillMinutes === undefined} onPress={() => set({ maxChillMinutes: undefined })} />
@@ -131,7 +133,7 @@ export function FilterPanel({ value, onChange, groups }: { value: RecipeFilter; 
           ))}
         </View>
       </View>
-      <View style={styles.field}>
+      <View style={[styles.field, columns && styles.col]}>
         <Text style={styles.label}>{t('filters.maxTotal')}</Text>
         <View style={styles.chips}>
           <ToggleChip label={t('filters.any')} selected={value.maxTotalMinutes === undefined} onPress={() => set({ maxTotalMinutes: undefined })} />
@@ -142,13 +144,14 @@ export function FilterPanel({ value, onChange, groups }: { value: RecipeFilter; 
       </View>
       {ingredientSection('include')}
       {ingredientSection('exclude')}
-      <ToggleChip label={t('app.clear')} selected={false} onPress={() => onChange(value.q ? { q: value.q } : {})} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   panel: { gap: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 16 },
+  col: { flexBasis: 300, flexGrow: 1, maxWidth: 520 },
   field: { gap: 6 },
   label: { fontFamily: fonts.serifBold, color: colors.ink, fontSize: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },

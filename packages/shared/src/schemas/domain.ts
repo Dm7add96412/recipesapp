@@ -4,7 +4,7 @@ import { UNITS } from '../units';
 import { NUTRIENTS } from '../nutrition';
 
 export const EQUIPMENT = ['oven', 'microwave', 'stovetop', 'blender'] as const;
-export const CATEGORIES = ['breakfast', 'main', 'side', 'dessert', 'snack', 'drink', 'baking', 'other'] as const;
+export const CATEGORIES = ['salty', 'sweet'] as const;
 export const equipmentSchema = z.enum(EQUIPMENT);
 export const categorySchema = z.enum(CATEGORIES);
 export type Equipment = z.infer<typeof equipmentSchema>;

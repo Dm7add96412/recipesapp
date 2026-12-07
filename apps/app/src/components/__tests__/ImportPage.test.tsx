@@ -13,7 +13,7 @@ const apiSend = api.apiSend as jest.Mock;
 beforeEach(async () => { apiSend.mockReset(); await i18n.changeLanguage('en'); });
 
 const pasted = JSON.stringify({
-  title: { en: 'Cottage bowl', fi: 'Raejuustokulho' }, servings: 1, category: 'snack',
+  title: { en: 'Cottage bowl', fi: 'Raejuustokulho' }, servings: 1, category: 'sweet',
   ingredients: [{ name: 'raejuusto', amount: 200, unit: 'g' }, { name: 'suolaa', amount: 1, unit: 'ripaus' }],
   steps: [{ text: { en: 'Mix.', fi: 'Sekoita.' } }],
 });

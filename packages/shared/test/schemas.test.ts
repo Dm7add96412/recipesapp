@@ -1,10 +1,10 @@
-import { it, expect } from 'vitest';
-import { recipeIngredientInputSchema, recipeInputSchema, customFoodInputSchema } from '../src/schemas/domain';
+import { it, expect, describe } from 'vitest';
+import { recipeIngredientInputSchema, recipeInputSchema, customFoodInputSchema, CATEGORIES, categorySchema } from '../src/schemas/domain';
 import { foodSummarySchema } from '../src/schemas/api';
 
 const fid = crypto.randomUUID();
 const validRecipe = {
-  title: { en: 'Cottage cheese pancakes' }, servings: 2, totalMinutes: 20, equipment: ['stovetop'], category: 'breakfast',
+  title: { en: 'Cottage cheese pancakes' }, servings: 2, totalMinutes: 20, equipment: ['stovetop'], category: 'salty',
   tags: [' Protein ', 'protein'], ingredients: [{ foodId: fid, amount: 200, unit: 'g' }], steps: [{ text: { en: 'Mix.' } }],
 };
 
@@ -36,4 +36,12 @@ it('food summary schema accepts a summary', () => {
   expect(foodSummarySchema.safeParse({ id: fid, source: 'custom', name: { en: 'Syrup' }, brand: null,
     per100g: { kcal: 2, protein: 0, carbs: 0, sugar: null, fat: 0, satFat: null, fibre: null, salt: null },
     conversion: { gramsPerDl: null, portions: [] }, groupIds: [], retired: false }).success).toBe(true);
+});
+
+describe('recipe categories', () => {
+  it('are exactly salty and sweet', () => {
+    expect(CATEGORIES).toEqual(['salty', 'sweet']);
+    expect(categorySchema.safeParse('sweet').success).toBe(true);
+    expect(categorySchema.safeParse('snack').success).toBe(false);
+  });
 });

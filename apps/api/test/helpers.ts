@@ -63,7 +63,7 @@ export function client(app: Hono, cookie?: string) {
 /** Saves a minimal recipe using a food, through the real service. */
 export async function insertRecipeUsing(db: Db, foodId: string, r: { slug: string; title: LocalizedText }) {
   const saved = await saveRecipe(db, recipeInputSchema.parse({
-    title: r.title, servings: 1, totalMinutes: 5, equipment: [], category: 'snack',
+    title: r.title, servings: 1, totalMinutes: 5, equipment: [], category: 'sweet',
     ingredients: [{ foodId, amount: 100, unit: 'g' }], steps: [{ text: { en: 'Eat.' } }],
   }));
   await db.update(recipes).set({ slug: r.slug }).where(eq(recipes.id, saved.id));

@@ -10,7 +10,7 @@ afterEach(async () => { await ctx.close(); });
 
 const recipe = (over: Record<string, unknown> = {}) => ({
   title: { en: 'Cottage cheese pancakes', fi: 'Raejuustolätyt' }, servings: 2, totalMinutes: 20, equipment: ['stovetop'],
-  category: 'breakfast', tags: [], steps: [{ text: { en: 'Mix.', fi: 'Sekoita.' } }], ...over,
+  category: 'salty', tags: [], steps: [{ text: { en: 'Mix.', fi: 'Sekoita.' } }], ...over,
 });
 
 it('saves a recipe and caches per-serving nutrition', async () => {

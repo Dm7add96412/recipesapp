@@ -7,12 +7,13 @@ import * as auth from '../auth';
 import { i18n } from '../i18n';
 
 jest.mock('../auth', () => ({ useSession: jest.fn(), signIn: jest.fn(), signOut: jest.fn() }));
+let mockPathname = '/admin/products';
 jest.mock('expo-router', () => {
   const { Text: RNText } = require('react-native');
   return {
     Redirect: ({ href }: { href: string }) => <RNText>{`redirect:${href}`}</RNText>,
-    usePathname: () => '/admin/products',
-    Link: ({ children }: { children: React.ReactNode }) => <RNText>{children}</RNText>,
+    usePathname: () => mockPathname,
+    Link: ({ children, href }: { children: React.ReactNode; href: string }) => <RNText accessibilityHint={String(href)}>{children}</RNText>,
     router: { replace: jest.fn() },
   };
 });
@@ -89,10 +90,23 @@ it('header shows Admin and Sign out only when signed in', async () => {
   const { rerender } = await render(<Header />);
   expect(screen.queryByText('Admin')).toBeNull();
   expect(screen.queryByText('Sign out')).toBeNull();
+  expect(screen.getByText('Log in').props.accessibilityHint).toBe('/login');
   expect(screen.getByText('EN')).toBeTruthy();
   useSession.mockReturnValue({ isAdmin: true, loading: false });
   await rerender(<Header />);
   expect(screen.getByText('Admin')).toBeTruthy();
+  expect(screen.queryByText('Log in')).toBeNull();
   await fireEvent.press(screen.getByText('Sign out'));
   expect(auth.signOut).toHaveBeenCalled();
+});
+
+it('header hides the log in link on the login page and while the session loads', async () => {
+  useSession.mockReturnValue({ isAdmin: false, loading: true });
+  const { rerender } = await render(<Header />);
+  expect(screen.queryByText('Log in')).toBeNull();
+  mockPathname = '/login';
+  useSession.mockReturnValue({ isAdmin: false, loading: false });
+  await rerender(<Header />);
+  expect(screen.queryByText('Log in')).toBeNull();
+  mockPathname = '/admin/products';
 });

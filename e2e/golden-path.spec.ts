@@ -16,7 +16,7 @@ test('admin creates a recipe and a visitor finds it with filters', async ({ page
   await page.getByLabel('Title (FI)').fill('Marjarahka');
   await page.getByLabel('Servings').fill('1');
   await page.getByLabel('Total time (min)').fill('5');
-  await page.getByRole('checkbox', { name: 'Snack', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Sweet', exact: true }).click();
   await page.getByRole('button', { name: 'Add ingredient' }).click();
   await page.getByPlaceholder('Search ingredients').fill('musti');
   await page.getByRole('button', { name: /blueberry|mustikka/i }).first().click();
