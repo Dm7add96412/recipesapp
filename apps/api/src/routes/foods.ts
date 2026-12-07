@@ -3,10 +3,16 @@ import { z } from 'zod';
 import { customFoodInputSchema, foodConversionPatchSchema } from '@recipes/shared';
 import type { AppDeps } from '../app';
 import { parseBody, idParam, HttpError } from '../http';
+import { searchFoods } from '../services/search';
 import { getFood, createCustomFood, updateCustomFood, deleteCustomFood, patchConversion, setFoodGroups } from '../services/foods';
 
 export function publicFoodRoutes(deps: AppDeps) {
   const r = new Hono();
+  r.get('/search', async (c) => {
+    const q = (c.req.query('q') ?? '').trim();
+    if (q.length < 2) throw new HttpError(400, { error: 'query_too_short' });
+    return c.json(await searchFoods(deps.db, q));
+  });
   r.get('/:id', async (c) => {
     const food = await getFood(deps.db, idParam(c));
     if (!food) throw new HttpError(404, { error: 'not_found' });
