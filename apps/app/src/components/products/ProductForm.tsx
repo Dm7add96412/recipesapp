@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { NUTRIENTS, customFoodInputSchema, parseAmount, type CustomFoodInput, type LocalizedText, type Nutrient } from '@recipes/shared';
+import { NUTRIENTS, customFoodInputSchema, parseAmount, type CustomFoodInput, type LocalizedText, type Nutrient, type ProductDraft } from '@recipes/shared';
+import { ProductAiPanel } from './ProductAiPanel';
 import { portionsFromRows, rowsFromPortions, type PortionRow } from '../../lib/portions';
 import { PortionRowsEditor } from './PortionRowsEditor';
 import { useLang } from '../../lib/i18n';
@@ -19,9 +20,11 @@ export interface ProductFormProps {
   initial?: Partial<CustomFoodInput>;
   onSubmit(input: CustomFoodInput): Promise<void>;
   submitError?: string | null;
+  /** New products only: offer the copy-prompt "Fill from AI" panel. */
+  aiFill?: boolean;
 }
 
-export function ProductForm({ initialName, initial, onSubmit, submitError }: ProductFormProps) {
+export function ProductForm({ initialName, initial, onSubmit, submitError, aiFill }: ProductFormProps) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const [name, setName] = useState<LocalizedText>(initial?.name ?? (initialName ? { [lang]: initialName } : {}));
@@ -34,6 +37,17 @@ export function ProductForm({ initialName, initial, onSubmit, submitError }: Pro
   const [badRows, setBadRows] = useState<number[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+
+  /** Fill from a parsed AI reply. Parts the reply leaves out keep what was typed. */
+  const fillFrom = (p: ProductDraft) => {
+    setName(p.name);
+    if (p.brand !== undefined) setBrand(p.brand);
+    setValues(Object.fromEntries(NUTRIENTS.map((n) => [n, str(p.per100g[n])])) as Record<Nutrient, string>);
+    if (p.gramsPerDl !== undefined) setGramsPerDl(str(p.gramsPerDl));
+    if (p.portions !== undefined) setPortions(p.portions.map((x) => ({ label: x.label, gramsText: String(x.grams) })));
+    setErrors({});
+    setBadRows([]);
+  };
 
   const label = (n: Nutrient) => `${t(`nutrients.${n}`)} (per 100 g)`;
   const fieldName = (n: Nutrient) => t(`nutrients.${n}`);
@@ -71,6 +85,7 @@ export function ProductForm({ initialName, initial, onSubmit, submitError }: Pro
 
   return (
     <View style={styles.form}>
+      {aiFill && <ProductAiPanel onFill={fillFrom} />}
       <LocalizedTextField label={t('product.name')} value={name} onChange={setName} />
       {errors.name && <Text style={styles.error}>{errors.name}</Text>}
       <Field label={t('product.brand')} value={brand} onChangeText={setBrand} />

@@ -24,6 +24,7 @@ export function NewProductDialog({ visible, initialName, onCreated, onClose }: {
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">
             <ProductForm
+              aiFill
               initialName={initialName}
               submitError={error}
               onSubmit={async (input) => {

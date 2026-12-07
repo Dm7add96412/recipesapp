@@ -222,5 +222,12 @@
     "chooseFile": "Choose zip file",
     "start": "Start sync",
     "syncing": "Syncing…"
+  },
+  "productAi": {
+    "open": "Fill from AI",
+    "help": "Copy the prompt into any chat assistant, then add the nutrition label text, a product link or a photo of the package. Paste the reply below.",
+    "paste": "Paste the reply",
+    "fill": "Fill form",
+    "filled": "Form filled. Check the values, then save."
   }
 }

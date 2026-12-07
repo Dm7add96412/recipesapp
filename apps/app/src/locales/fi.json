@@ -222,5 +222,12 @@
     "chooseFile": "Valitse zip-tiedosto",
     "start": "Aloita synkronointi",
     "syncing": "Synkronoidaan…"
+  },
+  "productAi": {
+    "open": "Täytä tekoälyllä",
+    "help": "Liitä kehote mihin tahansa chat-avustajaan ja lisää perään ravintoarvotaulukon teksti, tuotesivun linkki tai kuva pakkauksesta. Liitä vastaus alle.",
+    "paste": "Liitä vastaus",
+    "fill": "Täytä lomake",
+    "filled": "Lomake täytetty. Tarkista arvot ja tallenna."
   }
 }
