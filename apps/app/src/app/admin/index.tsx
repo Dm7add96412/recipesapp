@@ -5,6 +5,7 @@ import { pickText } from '@recipes/shared';
 import { useAdminRecipes } from '../../hooks/useAdminRecipes';
 import { useLang } from '../../lib/i18n';
 import { PageFrame } from '../../components/PageFrame';
+import { FineliSyncCard } from '../../components/admin/FineliSyncCard';
 import { Title, Heading, Muted } from '../../components/Typography';
 import { colors, fonts } from '../../theme';
 
@@ -21,7 +22,7 @@ export default function AdminDashboard() {
         <Link href="/admin/products" style={styles.navLink}>{t('admin.products')}</Link>
         <Link href="/admin/groups" style={styles.navLink}>{t('admin.groups')}</Link>
       </View>
-      {/* Fineli sync card slot (Task 23) */}
+      <FineliSyncCard />
       <Heading>{t('admin.recipes')}</Heading>
       {recipes.isPending && <ActivityIndicator color={colors.ink} />}
       {recipes.isError && <Muted>{t('app.error')}</Muted>}
