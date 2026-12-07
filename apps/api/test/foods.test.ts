@@ -84,3 +84,15 @@ it('setting groups on a Fineli food locks them', async () => {
 it('admin food routes need a session', async () => {
   expect((await anon.post('/api/admin/foods', syrup)).status).toBe(401);
 });
+
+it('lists only custom products for the admin', async () => {
+  await makeFood(ctx.db, { source: 'fineli', fineliId: 1, nameFi: 'Raejuusto', nameEn: 'Cottage cheese' });
+  await c.post('/api/admin/foods', syrup);
+  await c.post('/api/admin/foods', { ...syrup, name: { en: 'Almond butter' }, brand: undefined });
+  const res = await c.get('/api/admin/foods?source=custom');
+  expect(res.status).toBe(200);
+  const list = await res.json() as Array<{ source: string; name: { en?: string } }>;
+  expect(list.map((f) => f.name.en)).toEqual(['Almond butter', 'Sugar-free syrup']);
+  expect(list.every((f) => f.source === 'custom')).toBe(true);
+  expect((await anon.get('/api/admin/foods?source=custom')).status).toBe(401);
+});

@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import type { CustomFoodInput, FoodConversionPatch, FoodSummary, Per100g } from '@recipes/shared';
 import type { Db } from '../db/client';
 import { foods, foodGroups, recipeIngredients, recipes } from '../db/schema';
@@ -103,4 +103,11 @@ export async function setFoodGroups(db: Db, id: string, groupIds: string[]): Pro
     if (existing.source === 'fineli') await tx.update(foods).set({ groupsLocked: true }).where(eq(foods.id, id));
   });
   return (await getFood(db, id))!;
+}
+
+/** Custom products, alphabetical by English name (Finnish when English is missing). */
+export async function listCustomFoods(db: Db): Promise<FoodSummary[]> {
+  const rows = await db.select().from(foods).where(eq(foods.source, 'custom'))
+    .orderBy(sql`lower(coalesce(${foods.nameEn}, ${foods.nameFi}))`);
+  return summarize(db, rows);
 }

@@ -1,11 +1,11 @@
 import { Pressable, Text, StyleSheet, ActivityIndicator, type ViewStyle } from 'react-native';
 import { colors } from '../theme';
 
-export function Button({ label, onPress, variant = 'primary', disabled, busy, style }: {
-  label: string; onPress(): void; variant?: 'primary' | 'secondary' | 'danger'; disabled?: boolean; busy?: boolean; style?: ViewStyle;
+export function Button({ label, onPress, variant = 'primary', disabled, busy, style, a11yLabel }: {
+  label: string; a11yLabel?: string; onPress(): void; variant?: 'primary' | 'secondary' | 'danger'; disabled?: boolean; busy?: boolean; style?: ViewStyle;
 }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={label}
+    <Pressable onPress={onPress} disabled={disabled || busy} accessibilityRole="button" accessibilityLabel={a11yLabel ?? label}
       accessibilityState={{ disabled: !!(disabled || busy) }}
       style={[styles.base, styles[variant], (disabled || busy) && styles.disabled, style]}>
       {busy ? <ActivityIndicator color={variant === 'secondary' ? colors.ink : colors.paper} size="small" /> : null}

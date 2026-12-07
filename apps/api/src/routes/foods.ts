@@ -4,7 +4,7 @@ import { customFoodInputSchema, foodConversionPatchSchema } from '@recipes/share
 import type { AppDeps } from '../app';
 import { parseBody, idParam, HttpError } from '../http';
 import { searchFoods } from '../services/search';
-import { getFood, createCustomFood, updateCustomFood, deleteCustomFood, patchConversion, setFoodGroups } from '../services/foods';
+import { getFood, createCustomFood, updateCustomFood, deleteCustomFood, patchConversion, setFoodGroups, listCustomFoods } from '../services/foods';
 
 export function publicFoodRoutes(deps: AppDeps) {
   const r = new Hono();
@@ -24,6 +24,10 @@ export function publicFoodRoutes(deps: AppDeps) {
 export function adminFoodRoutes(deps: AppDeps) {
   const r = new Hono();
   const changed = (ids: string[]) => deps.hooks?.onFoodsChanged?.(ids);
+  r.get('/', async (c) => {
+    if (c.req.query('source') !== 'custom') throw new HttpError(400, { error: 'unsupported_source' });
+    return c.json(await listCustomFoods(deps.db));
+  });
   r.post('/', async (c) => c.json(await createCustomFood(deps.db, await parseBody(c, customFoodInputSchema)), 201));
   r.put('/:id', async (c) => {
     const id = idParam(c);
