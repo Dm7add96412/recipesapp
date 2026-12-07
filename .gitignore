@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+data/
+.expo/
+web-build/
+playwright-report/
+test-results/
+.superpowers/
+*.log
+.turbo/
