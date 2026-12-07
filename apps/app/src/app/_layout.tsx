@@ -1,0 +1,30 @@
+import '../lib/i18n';
+import { Slot } from 'expo-router';
+import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { useFonts, LibreBaskerville_400Regular, LibreBaskerville_700Bold } from '@expo-google-fonts/libre-baskerville';
+import { QueryProvider } from '../lib/query';
+import { Header } from '../components/Header';
+import { Footer } from '../components/Footer';
+import { colors } from '../theme';
+
+export default function RootLayout() {
+  const [loaded] = useFonts({ LibreBaskerville_400Regular, LibreBaskerville_700Bold });
+  if (!loaded) return <View style={styles.loading}><ActivityIndicator color={colors.ink} /></View>;
+  return (
+    <QueryProvider>
+      <View style={styles.root}>
+        <Header />
+        <ScrollView contentContainerStyle={styles.content}>
+          <Slot />
+          <Footer />
+        </ScrollView>
+      </View>
+    </QueryProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.parchmentDeep },
+  content: { padding: 12, flexGrow: 1 },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.parchmentDeep },
+});
