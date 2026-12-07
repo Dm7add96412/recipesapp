@@ -8,6 +8,7 @@ import { publicGroupRoutes, adminGroupRoutes } from './routes/groups';
 import { publicRecipeRoutes, adminRecipeRoutes } from './routes/recipes';
 import { recalculateRecipes } from './services/recipes';
 import { adminFineliRoutes } from './routes/fineli';
+import { adminImportRoutes } from './routes/importMatch';
 
 export interface AppHooks { onFoodsChanged?(foodIds: string[]): Promise<void> }
 export interface AppDeps { db: Db; auth: Auth; hooks?: AppHooks }
@@ -36,6 +37,7 @@ export function createApp(input: AppDeps): Hono {
   admin.route('/groups', adminGroupRoutes(deps));
   admin.route('/recipes', adminRecipeRoutes(deps));
   admin.route('/fineli', adminFineliRoutes(deps));
+  admin.route('/import', adminImportRoutes(deps));
   api.route('/admin', admin);
 
   api.notFound((c) => c.json({ error: 'not_found' }, 404));
