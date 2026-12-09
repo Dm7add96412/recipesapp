@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Input } from '@/components/ui/input';
 import { useTranslation } from 'react-i18next';
 import {
   EQUIPMENT, parseAmount, pickText, foodSummarySchema, type RecipeFilter, type GroupSummary, type LocalizedText,
@@ -29,13 +30,12 @@ function NumberField({ label, value, onChange }: { label: string; value?: number
     if (value === undefined && text !== '' && parseAmount(text) !== null) setText('');
   }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <TextInput
+    <Input
       value={text}
       accessibilityLabel={label}
       placeholder={label.split(' ').pop()}
-      placeholderTextColor={colors.inkSoft}
       inputMode="decimal"
-      style={styles.num}
+      className="w-20"
       onChangeText={(v) => {
         setText(v);
         if (v.trim() === '') onChange(undefined);
@@ -156,6 +156,5 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.serifBold, color: colors.ink, fontSize: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dash: { color: colors.inkSoft },
-  num: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 6, width: 80, color: colors.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

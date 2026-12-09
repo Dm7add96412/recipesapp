@@ -1,27 +1,17 @@
-import { View, Text, TextInput, StyleSheet, type TextInputProps } from 'react-native';
-import { colors, fonts } from '../theme';
+import { View, type TextInputProps } from 'react-native';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Text } from '@/components/ui/text';
+import { Textarea } from '@/components/ui/textarea';
 
-export function Field({ label, error, ...input }: TextInputProps & { label: string; error?: string }) {
+/** A labelled text input (a textarea when `multiline`), with its error shown below. */
+export function Field({ label, error, multiline, ...input }: TextInputProps & { label: string; error?: string }) {
+  const Control = multiline ? Textarea : Input;
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} placeholderTextColor={colors.inkSoft} {...input}
-        style={[styles.input, input.multiline && styles.multi, error ? styles.invalid : null, input.style]} />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+    <View className="gap-1.5">
+      <Label className="font-serif-bold text-foreground">{label}</Label>
+      <Control accessibilityLabel={label} aria-invalid={!!error} {...input} />
+      {error ? <Text className="text-destructive text-sm">{error}</Text> : null}
     </View>
   );
 }
-
-export const inputStyle = {
-  borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, borderRadius: 4,
-  paddingHorizontal: 10, paddingVertical: 8, fontSize: 16, color: colors.ink,
-} as const;
-
-const styles = StyleSheet.create({
-  wrap: { gap: 4 },
-  label: { fontFamily: fonts.serifBold, fontSize: 14, color: colors.ink },
-  input: inputStyle,
-  multi: { minHeight: 80, textAlignVertical: 'top' },
-  invalid: { borderColor: colors.danger },
-  error: { color: colors.danger, fontSize: 13 },
-});

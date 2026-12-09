@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
+import { Input } from '@/components/ui/input';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { pickText, type FoodSummary, type GroupSummary } from '@recipes/shared';
@@ -63,17 +64,15 @@ export function FoodAutocomplete({ onSelect, onCreateNew, groups, onSelectGroup,
 
   return (
     <View style={styles.wrap}>
-      <TextInput
+      <Input
         value={q}
         onChangeText={(v) => { setQ(v); setActive(0); }}
         onKeyPress={onKeyPress}
         placeholder={placeholder ?? t('search.placeholder')}
-        placeholderTextColor={colors.inkSoft}
         autoFocus={autoFocus}
         autoCorrect={false}
         autoCapitalize="none"
         accessibilityLabel={placeholder ?? t('search.placeholder')}
-        style={styles.input}
       />
       {loading && <ActivityIndicator style={styles.spinner} color={colors.inkSoft} size="small" />}
       {rows.length > 0 && (
@@ -107,10 +106,6 @@ function RowContent({ row, lang, t }: { row: Row; lang: 'en' | 'fi'; t: TFunctio
 
 const styles = StyleSheet.create({
   wrap: { position: 'relative', zIndex: 10 },
-  input: {
-    borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, paddingHorizontal: 10, paddingVertical: 8,
-    borderRadius: 4, fontSize: 16, color: colors.ink, fontFamily: fonts.serif,
-  },
   spinner: { position: 'absolute', right: 10, top: 10 },
   list: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, borderRadius: 4, marginTop: 2 },
   row: { paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.parchment },

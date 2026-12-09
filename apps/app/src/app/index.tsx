@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { Text as UiText } from '@/components/ui/text';
 import { RotateCw } from 'lucide-react-native';
-import { View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRecipeFilters } from '../hooks/useRecipeFilters';
 import { useRecipes } from '../hooks/useRecipes';
@@ -34,13 +35,12 @@ export default function RecipeList() {
       {/* Filter bar: sits flush under the header, full width. */}
       <View style={styles.bar}>
         <View style={styles.barRow}>
-          <TextInput
+          <Input
             value={filter.q ?? ''}
             onChangeText={(q) => setFilter(compact({ ...filter, q }))}
             placeholder={t('list.search')}
-            placeholderTextColor={colors.inkSoft}
             accessibilityLabel={t('list.search')}
-            style={styles.search}
+            className="flex-1"
           />
           {!wide && (
           <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={filtersLabel}
@@ -87,10 +87,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper, borderBottomWidth: 1, borderBottomColor: colors.line,
   },
   barRow: { flexDirection: 'row', gap: 8, alignItems: 'center', maxWidth: 1180, width: '100%', alignSelf: 'center' },
-  search: {
-    flex: 1, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.parchment, borderRadius: 4,
-    paddingHorizontal: 10, paddingVertical: 8, fontSize: 16, color: colors.ink,
-  },
   barBtn: { borderWidth: 1, borderColor: colors.ink, borderRadius: 4, paddingHorizontal: 12, paddingVertical: 8 },
   barBtnOn: { backgroundColor: colors.ink },
   barBtnText: { color: colors.ink, fontWeight: '600' },
