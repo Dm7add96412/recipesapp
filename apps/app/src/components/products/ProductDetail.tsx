@@ -11,7 +11,10 @@ import { formatNumber } from '../../lib/format';
 import { ProductForm } from './ProductForm';
 import { ConversionEditor } from './ConversionEditor';
 import { GroupPicker } from './GroupPicker';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Check } from 'lucide-react-native';
 import { Text as UiText } from '@/components/ui/text';
 import { Title, Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
@@ -62,9 +65,10 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
               } catch { setStatus(null); setError(t('product.saveFailed')); }
             }}
             status={status && (
-              <View style={styles.badge} testID="saved-badge" accessibilityLiveRegion="polite">
-                <Text style={styles.badgeText}>✓ {status}</Text>
-              </View>
+              <Badge variant="success" className="gap-1 px-2.5 py-1" testID="saved-badge" accessibilityLiveRegion="polite">
+                <Icon as={Check} size={14} className="text-success-foreground" />
+                <UiText>{status}</UiText>
+              </Badge>
             )}
             actions={(
               <>
@@ -111,7 +115,4 @@ const styles = StyleSheet.create({
   used: { borderWidth: 1, borderColor: colors.rule, borderRadius: 4, padding: 10, gap: 4 },
   usedTitle: { fontWeight: '700', color: colors.rule },
   link: { color: colors.rule, textDecorationLine: 'underline' },
-  badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999,
-    backgroundColor: '#E3EDDC', borderWidth: 1, borderColor: colors.ok },
-  badgeText: { color: colors.ok, fontWeight: '700', fontSize: 13 },
 });

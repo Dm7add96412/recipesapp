@@ -7,7 +7,7 @@ import type { RecipeDraftApi } from '../../hooks/useRecipeDraft';
 import { Field } from '../Field';
 import { Button } from '@/components/ui/button';
 import { Text as UiText } from '@/components/ui/text';
-import { ToggleChip } from '../Chip';
+import { ToggleChip } from '../ToggleChip';
 import { Heading } from '../Typography';
 import { colors } from '../../theme';
 

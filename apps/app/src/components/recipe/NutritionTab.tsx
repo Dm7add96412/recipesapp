@@ -5,7 +5,7 @@ import { NUTRIENTS, calculateNutrition, pickText, type Nutrient, type RecipeDeta
 import { useLang } from '../../lib/i18n';
 import { formatNumber } from '../../lib/format';
 import { formatQuantity } from '../../lib/quantity';
-import { ToggleChip } from '../Chip';
+import { ToggleChip } from '../ToggleChip';
 import { colors, fonts } from '../../theme';
 
 const unitOf = (n: Nutrient) => (n === 'kcal' ? 'kcal' : 'g');

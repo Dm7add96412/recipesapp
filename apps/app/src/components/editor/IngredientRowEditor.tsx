@@ -7,7 +7,7 @@ import { lineGrams, type DraftLine } from '../../hooks/useRecipeDraft';
 import { FoodAutocomplete } from '../FoodAutocomplete';
 import { NewProductDialog } from '../products/NewProductDialog';
 import { LocalizedTextField } from './LocalizedTextField';
-import { ToggleChip } from '../Chip';
+import { ToggleChip } from '../ToggleChip';
 import { Field } from '../Field';
 import { Button } from '@/components/ui/button';
 import { Text as UiText } from '@/components/ui/text';

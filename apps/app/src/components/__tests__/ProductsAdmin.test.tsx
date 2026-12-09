@@ -35,7 +35,7 @@ it('saving a custom product shows a Saved badge', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
   expect(apiSend).toHaveBeenCalledWith('PUT', `/api/admin/foods/${ID}`, expect.anything(), expect.anything());
   expect(await screen.findByTestId('saved-badge')).toBeTruthy();
-  expect(screen.getByText('✓ Saved')).toBeTruthy();
+  expect(screen.getByText('Saved')).toBeTruthy();
 });
 
 it('Fineli product shows conversion editor but not nutrient inputs', async () => {

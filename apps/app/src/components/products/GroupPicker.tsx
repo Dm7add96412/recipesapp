@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { foodSummarySchema, pickText, type FoodSummary, type GroupSummary } from '@recipes/shared';
 import { apiSend } from '../../lib/api';
 import { useLang } from '../../lib/i18n';
-import { ToggleChip } from '../Chip';
+import { ToggleChip } from '../ToggleChip';
 import { Heading } from '../Typography';
 import { colors } from '../../theme';
 

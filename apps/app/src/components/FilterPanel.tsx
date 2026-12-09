@@ -9,7 +9,8 @@ import { apiGet } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { formatMinutes } from '../lib/format';
 import { FoodAutocomplete } from './FoodAutocomplete';
-import { ToggleChip, RemovableChip } from './Chip';
+import { ToggleChip } from './ToggleChip';
+import { RemovableBadge } from './RemovableBadge';
 import { colors, fonts } from '../theme';
 
 type NumKey = 'kcalMin' | 'kcalMax' | 'carbsMin' | 'carbsMax' | 'proteinMin' | 'proteinMax';
@@ -91,11 +92,11 @@ export function FilterPanel({ value, onChange, groups, columns }: {
         <View style={styles.chips}>
           {(value[groupKey] ?? []).map((id) => {
             const n = nameOf('group', id);
-            return <RemovableChip key={id} label={n} tone={mode === 'exclude' ? 'exclude' : 'normal'} removeLabel={`${t('editor.remove')} ${n}`} onRemove={() => remove(groupKey, id)} />;
+            return <RemovableBadge key={id} label={n} tone={mode === 'exclude' ? 'exclude' : 'normal'} removeLabel={`${t('editor.remove')} ${n}`} onRemove={() => remove(groupKey, id)} />;
           })}
           {(value[foodKey] ?? []).map((id) => {
             const n = nameOf('food', id);
-            return <RemovableChip key={id} label={n} tone={mode === 'exclude' ? 'exclude' : 'normal'} removeLabel={`${t('editor.remove')} ${n}`} onRemove={() => remove(foodKey, id)} />;
+            return <RemovableBadge key={id} label={n} tone={mode === 'exclude' ? 'exclude' : 'normal'} removeLabel={`${t('editor.remove')} ${n}`} onRemove={() => remove(foodKey, id)} />;
           })}
         </View>
         <FoodAutocomplete
