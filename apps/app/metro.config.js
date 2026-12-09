@@ -17,4 +17,5 @@ config.server = {
   enhanceMiddleware: (metroMiddleware) => (req, res, next) =>
     req.url && req.url.startsWith('/api') ? apiProxy(req, res, next) : metroMiddleware(req, res, next),
 };
-module.exports = config;
+const { withNativeWind } = require('nativewind/metro');
+module.exports = withNativeWind(config, { input: './src/global.css', inlineRem: 16 });

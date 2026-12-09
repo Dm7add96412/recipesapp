@@ -1,7 +1,9 @@
+import '../global.css';
 import '../lib/i18n';
 import { Slot } from 'expo-router';
 import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { useFonts, LibreBaskerville_400Regular, LibreBaskerville_700Bold } from '@expo-google-fonts/libre-baskerville';
+import { PortalHost } from '@rn-primitives/portal';
 import { QueryProvider } from '../lib/query';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
@@ -22,6 +24,7 @@ export default function RootLayout() {
           <Footer />
         </ScrollView>
       </View>
+      <PortalHost />
     </QueryProvider>
   );
 }
