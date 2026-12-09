@@ -9,17 +9,19 @@ jest.mock('../../lib/api', () => ({ ...jest.requireActual('../../lib/api'), apiG
 const apiGet = api.apiGet as jest.Mock;
 
 // The native popover only opens after measuring its trigger on screen, which never happens under Jest
-// (the web app uses the Radix popover). Stand-in with the same open/close contract.
+// (the web app uses the Radix popover). Stand-in with the same open/close contract, trigger ref included.
 jest.mock('@/components/ui/popover', () => {
   const React = require('react');
   const Ctx = React.createContext(null);
   return {
-    Popover: ({ children }: { children: React.ReactNode }) => {
-      const [open, setOpen] = React.useState(false);
+    Popover: ({ children, onOpenChange }: { children: React.ReactNode; onOpenChange?(o: boolean): void }) => {
+      const [open, set] = React.useState(false);
+      const setOpen = (o: boolean) => { set(o); onOpenChange?.(o); };
       return <Ctx.Provider value={{ open, setOpen }}>{children}</Ctx.Provider>;
     },
-    PopoverTrigger: ({ children }: { children: React.ReactElement }) => {
+    PopoverTrigger: ({ children, ref }: { children: React.ReactElement; ref?: React.Ref<unknown> }) => {
       const { open, setOpen } = React.useContext(Ctx);
+      React.useImperativeHandle(ref, () => ({ open: () => setOpen(true), close: () => setOpen(false) }));
       return React.cloneElement(children, { onPress: () => setOpen(!open) });
     },
     PopoverContent: ({ children }: { children: React.ReactNode }) => (React.useContext(Ctx).open ? children : null),
@@ -69,15 +71,33 @@ it('typing a max value updates the filter and keeps the popover open', async () 
   expect(screen.getByLabelText('kcal / serving max').props.value).toBe('50');
 });
 
+it('opening another filter closes the one that was open', async () => {
+  await renderBar({});
+  await fireEvent.press(button(/Calories/));
+  expect(screen.getByLabelText('kcal / serving max')).toBeTruthy();
+  await fireEvent.press(button(/Equipment/));
+  expect(screen.queryByLabelText('kcal / serving max')).toBeNull();
+  expect(screen.getByText('Oven')).toBeTruthy();
+});
+
+it('the ingredients filter shows include and exclude side by side, counted in one badge', async () => {
+  await renderBar({ includeGroups: [groups[0]!.id], excludeFoods: [blueberry.id] });
+  expect(button(/Ingredients/)).toBeTruthy();
+  expect(screen.getByText('2')).toBeTruthy();
+  await fireEvent.press(button(/Ingredients/));
+  expect(screen.getByLabelText('Include')).toBeTruthy();
+  expect(screen.getByLabelText('Exclude')).toBeTruthy();
+});
+
 it('picking an autocomplete suggestion adds it and keeps the panel open', async () => {
   apiGet.mockResolvedValue([blueberry]);
   const { onChange } = await renderBar({});
-  await fireEvent.press(button(/Include/));
-  await fireEvent.changeText(screen.getByLabelText('Must include'), 'blue');
+  await fireEvent.press(button(/Ingredients/));
+  await fireEvent.changeText(screen.getByLabelText('Include'), 'blue');
   await act(async () => { jest.advanceTimersByTime(300); });
   await fireEvent.press(await screen.findByText('Blueberry'));
   expect(onChange).toHaveBeenLastCalledWith({ includeFoods: [blueberry.id] });
-  expect(screen.getByLabelText('Must include')).toBeTruthy();
+  expect(screen.getByLabelText('Include')).toBeTruthy();
   expect(screen.getByLabelText('Remove Blueberry')).toBeTruthy();
 });
 

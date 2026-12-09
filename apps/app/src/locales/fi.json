@@ -92,8 +92,7 @@
       "equipment": "Välineet",
       "chill": "Jäähdytys",
       "total": "Kokonaisaika",
-      "include": "Sisältää",
-      "exclude": "Ei sisällä"
+      "ingredients": "Ainekset"
     }
   },
   "recipe": {

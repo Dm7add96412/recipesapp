@@ -16,7 +16,7 @@ it('shows search and a row of filter buttons; options stay hidden until a button
   // The app layout hosts portals; the phone drawer renders into one.
   await render(<><RecipeList /><PortalHost /></>);
   expect(screen.getByLabelText('Search recipes')).toBeTruthy();
-  for (const name of ['Calories', 'Carbs', 'Protein', 'Equipment', 'Chill time', 'Total time', 'Include', 'Exclude']) {
+  for (const name of ['Calories', 'Carbs', 'Protein', 'Equipment', 'Chill time', 'Total time', 'Ingredients']) {
     expect(screen.getByRole('button', { name: new RegExp(name) })).toBeTruthy();
   }
   expect(screen.queryByText('kcal / serving')).toBeNull();

@@ -36,13 +36,24 @@ function NumberField({ label, placeholder, value, onChange }: { label: string; p
       placeholder={placeholder}
       inputMode="decimal"
       className="flex-1"
-      onChangeText={(v) => {
+      onChangeText={(raw) => {
+        const v = digitsOnly(raw);
         setText(v);
         if (v.trim() === '') onChange(undefined);
         else { const n = parseAmount(v); if (n !== null) onChange(n); }
       }}
     />
   );
+}
+
+/** Keeps digits and the first decimal separator (comma or point); drops everything else as it is typed. */
+export function digitsOnly(text: string): string {
+  let sep = false;
+  return [...text].filter((c) => {
+    if (c >= '0' && c <= '9') return true;
+    if ((c === ',' || c === '.') && !sep) return (sep = true);
+    return false;
+  }).join('');
 }
 
 const RANGE = { kcal: ['kcalMin', 'kcalMax'], carbs: ['carbsMin', 'carbsMax'], protein: ['proteinMin', 'proteinMax'] } as const;
@@ -108,6 +119,16 @@ export function TimeSection(props: SectionProps & { kind: 'chill' | 'total' }) {
   );
 }
 
+/** One filter for ingredients: what a recipe must contain beside what it must not, in two columns. */
+export function IngredientsSection(props: SectionProps & { groups: GroupSummary[] }) {
+  return (
+    <View className="flex-row gap-3">
+      <View className="min-w-0 flex-1"><IngredientSection {...props} mode="include" /></View>
+      <View className="min-w-0 flex-1"><IngredientSection {...props} mode="exclude" /></View>
+    </View>
+  );
+}
+
 /** Ingredients or groups a recipe must contain (include) or must not (exclude). */
 export function IngredientSection(props: SectionProps & { mode: 'include' | 'exclude'; groups: GroupSummary[] }) {
   const { t } = useTranslation();
@@ -139,7 +160,7 @@ export function IngredientSection(props: SectionProps & { mode: 'include' | 'exc
   ];
   return (
     <View className="gap-2">
-      <Heading>{label}</Heading>
+      <Text className="text-muted-foreground text-xs font-semibold uppercase">{label}</Text>
       {chosen.length > 0 && (
         <View className="flex-row flex-wrap gap-1.5">
           {chosen.map((c) => (

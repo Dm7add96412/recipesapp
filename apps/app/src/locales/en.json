@@ -81,7 +81,7 @@
     "maxChill": "Max chill time",
     "maxTotal": "Max total time",
     "any": "Any",
-    "include": "Must include",
+    "include": "Include",
     "exclude": "Exclude",
     "addIngredient": "Add ingredient or group",
     "group": "group",
@@ -92,8 +92,7 @@
       "equipment": "Equipment",
       "chill": "Chill time",
       "total": "Total time",
-      "include": "Include",
-      "exclude": "Exclude"
+      "ingredients": "Ingredients"
     }
   },
   "recipe": {

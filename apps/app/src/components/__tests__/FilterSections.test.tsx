@@ -14,6 +14,16 @@ it('accepts decimal comma in nutrient inputs', async () => {
   await fireEvent.changeText(screen.getByLabelText('Carbs / serving (g) max'), '12,5');
   expect(onChange).toHaveBeenLastCalledWith({ carbsMax: 12.5 });
 });
+it('nutrient inputs keep only digits and one decimal separator', async () => {
+  const onChange = jest.fn();
+  await render(<NutrientSection kind="kcal" value={{}} onChange={onChange} />);
+  await fireEvent.changeText(screen.getByLabelText('kcal / serving max'), '1a2,5.7x');
+  expect(screen.getByLabelText('kcal / serving max').props.value).toBe('12,57');
+  expect(onChange).toHaveBeenLastCalledWith({ kcalMax: 12.57 });
+  await fireEvent.changeText(screen.getByLabelText('kcal / serving max'), 'abc');
+  expect(screen.getByLabelText('kcal / serving max').props.value).toBe('');
+  expect(onChange).toHaveBeenLastCalledWith({});
+});
 it('clearing a nutrient input removes the filter', async () => {
   const onChange = jest.fn();
   await render(<NutrientSection kind="kcal" value={{ kcalMax: 300 }} onChange={onChange} />);

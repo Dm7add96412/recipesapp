@@ -12,8 +12,8 @@ export function countActive(f: RecipeFilter): number {
   return Object.keys(compact({ ...f, q: undefined })).length;
 }
 
-export type FilterKey = 'kcal' | 'carbs' | 'protein' | 'equipment' | 'chill' | 'total' | 'include' | 'exclude';
-export const FILTER_KEYS: FilterKey[] = ['kcal', 'carbs', 'protein', 'equipment', 'chill', 'total', 'include', 'exclude'];
+export type FilterKey = 'kcal' | 'carbs' | 'protein' | 'equipment' | 'chill' | 'total' | 'ingredients';
+export const FILTER_KEYS: FilterKey[] = ['kcal', 'carbs', 'protein', 'equipment', 'chill', 'total', 'ingredients'];
 
 const RANGE = { kcal: ['kcalMin', 'kcalMax'], carbs: ['carbsMin', 'carbsMax'], protein: ['proteinMin', 'proteinMax'] } as const;
 
@@ -21,8 +21,8 @@ const RANGE = { kcal: ['kcalMin', 'kcalMax'], carbs: ['carbsMin', 'carbsMax'], p
 export function activeCount(f: RecipeFilter, key: FilterKey): number {
   switch (key) {
     case 'equipment': return (f.equipment?.length ?? 0) + (f.noCooking ? 1 : 0);
-    case 'include': return (f.includeFoods?.length ?? 0) + (f.includeGroups?.length ?? 0);
-    case 'exclude': return (f.excludeFoods?.length ?? 0) + (f.excludeGroups?.length ?? 0);
+    case 'ingredients':
+      return [f.includeFoods, f.includeGroups, f.excludeFoods, f.excludeGroups].reduce((n, ids) => n + (ids?.length ?? 0), 0);
     case 'chill': return f.maxChillMinutes === undefined ? 0 : 1;
     case 'total': return f.maxTotalMinutes === undefined ? 0 : 1;
     default: { const [min, max] = RANGE[key]; return f[min] !== undefined || f[max] !== undefined ? 1 : 0; }
@@ -45,4 +45,4 @@ export function buttonText(f: RecipeFilter, key: FilterKey, t: TFunction): strin
 }
 
 /** List filters show a count badge; range and time filters show their value in the text instead. */
-export const usesBadge = (key: FilterKey) => key === 'equipment' || key === 'include' || key === 'exclude';
+export const usesBadge = (key: FilterKey) => key === 'equipment' || key === 'ingredients';
