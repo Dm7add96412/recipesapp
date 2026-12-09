@@ -8,7 +8,8 @@ import { PortionRowsEditor } from './PortionRowsEditor';
 import { useLang } from '../../lib/i18n';
 import { LocalizedTextField } from '../editor/LocalizedTextField';
 import { Field } from '../Field';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { Heading } from '../Typography';
 import { colors } from '../../theme';
 
@@ -117,7 +118,7 @@ export function ProductForm({ initialName, initial, onSubmit, submitError, aiFil
       {(errors.form || submitError) && <Text style={styles.error}>{errors.form ?? submitError}</Text>}
       <View style={styles.actions}>
         {status}
-        <Button label={t('app.save')} onPress={submit} busy={busy} />
+        <Button onPress={submit} busy={busy}><UiText>{t('app.save')}</UiText></Button>
         {actions}
       </View>
     </View>

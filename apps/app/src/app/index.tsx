@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Text as UiText } from '@/components/ui/text';
+import { RotateCw } from 'lucide-react-native';
 import { View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRecipeFilters } from '../hooks/useRecipeFilters';
@@ -64,7 +68,7 @@ export default function RecipeList() {
         {recipes.isError && !recipes.data && (
           <View style={styles.center}>
             <Muted>{t('app.error')}</Muted>
-            <Pressable onPress={() => recipes.refetch()}><Text style={styles.link}>{t('app.retry')}</Text></Pressable>
+            <Button variant="outline" size="sm" onPress={() => recipes.refetch()}><Icon as={RotateCw} /><UiText>{t('app.retry')}</UiText></Button>
           </View>
         )}
         {recipes.data && recipes.data.length === 0 && <Muted style={styles.empty}>{t('list.empty')}</Muted>}
@@ -97,5 +101,4 @@ const styles = StyleSheet.create({
   list: { gap: 10 },
   empty: { textAlign: 'center', marginVertical: 24 },
   center: { alignItems: 'center', gap: 8, marginVertical: 16 },
-  link: { color: colors.rule, textDecorationLine: 'underline' },
 });

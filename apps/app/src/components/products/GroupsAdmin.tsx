@@ -7,7 +7,8 @@ import { apiSend } from '../../lib/api';
 import { useLang } from '../../lib/i18n';
 import { cleanText } from '../../hooks/useRecipeDraft';
 import { LocalizedTextField } from '../editor/LocalizedTextField';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { Heading, Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
 
@@ -37,21 +38,21 @@ function GroupRow({ group, onChanged }: { group: GroupSummary; onChanged(): void
         <Text style={styles.name}>{label}</Text>
         <Muted>{t('groups.foods', { count: group.foodCount })}{group.fineliClass ? ` · Fineli ${group.fineliClass}` : ''}</Muted>
         <View style={styles.spacer} />
-        <Button label={t('editor.change')} a11yLabel={`${t('editor.change')} ${label}`} variant="secondary" onPress={() => setEditing((e) => !e)} />
-        <Button label={t('app.delete')} a11yLabel={`${t('app.delete')} ${label}`} variant="secondary" onPress={() => setConfirm(true)} />
+        <Button accessibilityLabel={`${t('editor.change')} ${label}`} variant="outline" onPress={() => setEditing((e) => !e)}><UiText>{t('editor.change')}</UiText></Button>
+        <Button accessibilityLabel={`${t('app.delete')} ${label}`} variant="outline" onPress={() => setConfirm(true)}><UiText>{t('app.delete')}</UiText></Button>
       </View>
       {editing && (
         <View style={styles.edit}>
           <LocalizedTextField label={t('groups.name')} value={name} onChange={setName} />
-          <Button label={t('app.save')} onPress={rename} style={styles.left} />
+          <Button onPress={rename} style={styles.left}><UiText>{t('app.save')}</UiText></Button>
         </View>
       )}
       {confirm && (
         <View style={styles.confirm}>
           <Text style={styles.warn}>{t('groups.deleteConfirm', { count: group.foodCount })}</Text>
           <View style={styles.row}>
-            <Button label={t('app.confirmDelete')} variant="danger" onPress={remove} />
-            <Button label={t('app.cancel')} variant="secondary" onPress={() => setConfirm(false)} />
+            <Button variant="destructive" onPress={remove}><UiText>{t('app.confirmDelete')}</UiText></Button>
+            <Button variant="outline" onPress={() => setConfirm(false)}><UiText>{t('app.cancel')}</UiText></Button>
           </View>
         </View>
       )}
@@ -74,7 +75,7 @@ export function GroupsAdmin({ groups, onChanged }: { groups: GroupSummary[]; onC
     <View style={styles.wrap}>
       <View style={styles.newBox}>
         <LocalizedTextField label={t('groups.name')} value={name} onChange={setName} />
-        <Button label={t('groups.new')} onPress={create} disabled={!cleanText(name)} style={styles.left} />
+        <Button onPress={create} disabled={!cleanText(name)} style={styles.left}><UiText>{t('groups.new')}</UiText></Button>
         {error && <Text style={styles.warn}>{t('app.error')}</Text>}
       </View>
       <Heading>{t('admin.groups')}</Heading>

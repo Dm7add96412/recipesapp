@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Text as UiText } from '@/components/ui/text';
+import { ArrowLeft } from 'lucide-react-native';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +40,7 @@ export default function RecipePage() {
     return (
       <PageFrame>
         <Body>{notFound ? t('recipe.notFound') : t('app.error')}</Body>
-        <Link href="/" style={styles.link}>{t('app.back')}</Link>
+        <Link href="/" asChild><Button variant="ghost" size="sm" className="self-start"><Icon as={ArrowLeft} /><UiText>{t('app.back')}</UiText></Button></Link>
       </PageFrame>
     );
   }
@@ -47,7 +51,7 @@ export default function RecipePage() {
 
   return (
     <PageFrame>
-      <Link href="/" style={styles.link}>← {t('app.back')}</Link>
+      <Link href="/" asChild><Button variant="ghost" size="sm" className="self-start"><Icon as={ArrowLeft} /><UiText>{t('app.back')}</UiText></Button></Link>
       <View style={styles.titleRow}>
         <Title>{title?.text}</Title>
         {title?.isFallback && <LangBadge lang={title.lang} />}
@@ -84,7 +88,6 @@ export default function RecipePage() {
 }
 
 const styles = StyleSheet.create({
-  link: { color: colors.rule, marginBottom: 8 },
   titleRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' },
   intro: { textAlign: 'center', fontStyle: 'italic', marginBottom: 8 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center', alignItems: 'center' },

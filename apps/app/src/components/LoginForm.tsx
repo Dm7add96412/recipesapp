@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { signIn } from '../lib/auth';
 import { Field } from './Field';
-import { Button } from './Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { colors } from '../theme';
 
 export function LoginForm({ onSuccess }: { onSuccess(): void }) {
@@ -30,7 +31,7 @@ export function LoginForm({ onSuccess }: { onSuccess(): void }) {
       <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" inputMode="email" />
       <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" onSubmitEditing={submit} />
       {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
-      <Button label={t('app.signIn')} onPress={submit} busy={busy} disabled={!email || !password} />
+      <Button onPress={submit} busy={busy} disabled={!email || !password}><UiText>{t('app.signIn')}</UiText></Button>
     </View>
   );
 }

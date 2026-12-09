@@ -11,7 +11,8 @@ import { formatNumber } from '../../lib/format';
 import { ProductForm } from './ProductForm';
 import { ConversionEditor } from './ConversionEditor';
 import { GroupPicker } from './GroupPicker';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { Title, Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
 
@@ -67,8 +68,8 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
             )}
             actions={(
               <>
-                <Button label={confirm ? t('app.confirmDelete') : t('app.delete')} variant="danger" onPress={remove} />
-                {confirm && <Button label={t('app.cancel')} variant="secondary" onPress={() => setConfirm(false)} />}
+                <Button variant="destructive" onPress={remove}><UiText>{confirm ? t('app.confirmDelete') : t('app.delete')}</UiText></Button>
+                {confirm && <Button variant="outline" onPress={() => setConfirm(false)}><UiText>{t('app.cancel')}</UiText></Button>}
               </>
             )}
           />

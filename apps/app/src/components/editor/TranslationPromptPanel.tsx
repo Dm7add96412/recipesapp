@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { applyRecipeTexts, buildTranslationPrompt, extractRecipeTexts, parseTranslationResponse } from '@recipes/shared';
 import type { RecipeDraftApi } from '../../hooks/useRecipeDraft';
 import { Field } from '../Field';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { ToggleChip } from '../Chip';
 import { Heading } from '../Typography';
 import { colors } from '../../theme';
@@ -43,11 +44,11 @@ export function TranslationPromptPanel({ d }: { d: RecipeDraftApi }) {
   return (
     <View style={styles.box}>
       <Heading>{t('translate.title')}</Heading>
-      <Button label={t('translate.copyPrompt')} variant="secondary" onPress={copy} style={styles.left} />
+      <Button variant="outline" onPress={copy} style={styles.left}><UiText>{t('translate.copyPrompt')}</UiText></Button>
       <Field label={t('translate.paste')} value={answer} onChangeText={setAnswer} multiline />
       <View style={styles.row}>
         <ToggleChip label={t('translate.overwrite')} selected={overwrite} onPress={() => setOverwrite((o) => !o)} />
-        <Button label={t('translate.apply')} onPress={apply} disabled={!answer.trim()} />
+        <Button onPress={apply} disabled={!answer.trim()}><UiText>{t('translate.apply')}</UiText></Button>
       </View>
       {errors.map((e, i) => <Text key={i} style={styles.error}>{e}</Text>)}
       {status && <Text style={styles.ok}>{status}</Text>}

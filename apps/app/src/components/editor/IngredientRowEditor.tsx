@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { availableUnits, parseAmount, pickText, unitLabel, type FoodSummary, type UnitTarget } from '@recipes/shared';
 import { useLang } from '../../lib/i18n';
@@ -9,7 +9,10 @@ import { NewProductDialog } from '../products/NewProductDialog';
 import { LocalizedTextField } from './LocalizedTextField';
 import { ToggleChip } from '../Chip';
 import { Field } from '../Field';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react-native';
 import { LangBadge } from '../LangBadge';
 import { colors, fonts } from '../../theme';
 
@@ -50,16 +53,16 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
               <Text style={styles.name}>{name?.text}</Text>
               {name?.isFallback && <LangBadge lang={name.lang} />}
               <Text style={styles.source}>{t(`source.${line.food.source}`)}</Text>
-              <Pressable onPress={() => onChange({ food: null })} accessibilityRole="button"><Text style={styles.link}>{t('editor.change')}</Text></Pressable>
+              <Button variant="ghost" size="sm" onPress={() => onChange({ food: null })}><Icon as={Pencil} /><UiText>{t('editor.change')}</UiText></Button>
             </View>
           ) : (
             <FoodAutocomplete onSelect={(f) => onChange(adoptFood(line, f))} onCreateNew={(typed) => setCreating(typed)} />
           )}
         </View>
         <View style={styles.actions}>
-          <Pressable onPress={() => onMove(-1)} disabled={index === 0} accessibilityLabel={t('editor.moveUp')}><Text style={styles.icon}>↑</Text></Pressable>
-          <Pressable onPress={() => onMove(1)} disabled={index === count - 1} accessibilityLabel={t('editor.moveDown')}><Text style={styles.icon}>↓</Text></Pressable>
-          <Pressable onPress={onRemove} accessibilityLabel={t('editor.remove')}><Text style={[styles.icon, styles.danger]}>×</Text></Pressable>
+          <Button variant="ghost" size="icon" onPress={() => onMove(-1)} disabled={index === 0} accessibilityLabel={t('editor.moveUp')}><Icon as={ArrowUp} size={16} /></Button>
+          <Button variant="ghost" size="icon" onPress={() => onMove(1)} disabled={index === count - 1} accessibilityLabel={t('editor.moveDown')}><Icon as={ArrowDown} size={16} /></Button>
+          <Button variant="ghost" size="icon" onPress={onRemove} accessibilityLabel={t('editor.remove')}><Icon as={Trash2} size={16} className="text-destructive" /></Button>
         </View>
       </View>
       {line.needsAttention && line.originalText && (
@@ -71,8 +74,7 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
             ))}
           </View>
           {line.importedName && (
-            <Button label={t('search.addNew', { name: line.importedName })} variant="secondary" style={styles.left}
-              onPress={() => setCreating(line.importedName!)} />
+            <Button variant="outline" style={styles.left} onPress={() => setCreating(line.importedName!)}><UiText>{t('search.addNew', { name: line.importedName })}</UiText></Button>
           )}
         </View>
       )}
@@ -110,10 +112,7 @@ const styles = StyleSheet.create({
   chosen: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 6 },
   name: { fontFamily: fonts.serifBold, fontSize: 16, color: colors.ink },
   source: { fontSize: 11, color: colors.inkSoft, borderWidth: 1, borderColor: colors.line, borderRadius: 3, paddingHorizontal: 4 },
-  link: { color: colors.rule, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', gap: 10, paddingTop: 6 },
-  icon: { fontSize: 18, color: colors.ink },
-  danger: { color: colors.danger },
   attentionBox: { gap: 6 },
   attentionText: { color: colors.rule, fontStyle: 'italic' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

@@ -7,7 +7,8 @@ import { useLang } from '../../lib/i18n';
 import { portionsFromRows, rowsFromPortions, type PortionRow } from '../../lib/portions';
 import { PortionRowsEditor } from './PortionRowsEditor';
 import { Field } from '../Field';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { Heading } from '../Typography';
 import { colors } from '../../theme';
 
@@ -45,7 +46,7 @@ export function ConversionEditor({ food, onSaved }: { food: FoodSummary; onSaved
       <Field label={t('product.gramsPerDl')} value={density} onChangeText={setDensity} inputMode="decimal" error={error ?? undefined} />
       <Heading>{t('product.portions')}</Heading>
       <PortionRowsEditor rows={rows} onChange={setRows} badRows={badRows} />
-      <Button label={t('app.save')} onPress={save} busy={busy} style={styles.save} />
+      <Button onPress={save} busy={busy} style={styles.save}><UiText>{t('app.save')}</UiText></Button>
       {status && <Text style={styles.ok}>{status}</Text>}
     </View>
   );

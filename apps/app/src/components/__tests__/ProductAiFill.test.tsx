@@ -127,8 +127,9 @@ it('a failed copy says so', async () => {
 
 it('renders extra actions next to Save', async () => {
   const onDelete = jest.fn();
-  const { Button } = jest.requireActual('../Button');
-  await render(<ProductForm onSubmit={jest.fn()} actions={<Button label="Delete" variant="danger" onPress={onDelete} />} />);
+  const { Button } = jest.requireActual('@/components/ui/button');
+  const { Text } = jest.requireActual('@/components/ui/text');
+  await render(<ProductForm onSubmit={jest.fn()} actions={<Button variant="destructive" onPress={onDelete}><Text>Delete</Text></Button>} />);
   expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
   expect(onDelete).toHaveBeenCalled();

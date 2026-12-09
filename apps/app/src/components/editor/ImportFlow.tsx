@@ -9,7 +9,8 @@ import type { ImportDraftWithMatches } from '../../hooks/useRecipeDraft';
 import { RecipeEditor } from './RecipeEditor';
 import { TranslationPromptPanel } from './TranslationPromptPanel';
 import { Field } from '../Field';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { Heading, Muted } from '../Typography';
 import { colors } from '../../theme';
 
@@ -47,7 +48,7 @@ export function ImportFlow() {
       <Heading>{t('import.step1')}</Heading>
       <Muted>{t('import.step1Help')}</Muted>
       <View style={styles.row}>
-        <Button label={t('import.copyPrompt')} variant="secondary" onPress={copy} />
+        <Button variant="outline" onPress={copy}><UiText>{t('import.copyPrompt')}</UiText></Button>
         {copied === 'ok' && <Text style={styles.ok}>{t('import.copied')}</Text>}
         {copied === 'failed' && <Text style={styles.error}>{t('import.copyFailed')}</Text>}
       </View>
@@ -58,7 +59,7 @@ export function ImportFlow() {
           {errors.map((e, i) => <Text key={i} style={styles.error}>{e}</Text>)}
         </View>
       )}
-      <Button label={t('import.createDraft')} onPress={create} busy={busy} disabled={!text.trim()} style={styles.left} />
+      <Button onPress={create} busy={busy} disabled={!text.trim()} style={styles.left}><UiText>{t('import.createDraft')}</UiText></Button>
     </View>
   );
 }

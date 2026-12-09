@@ -4,7 +4,8 @@ import { pickText } from '@recipes/shared';
 import { useLang } from '../../lib/i18n';
 import type { PortionRow } from '../../lib/portions';
 import { Field } from '../Field';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { colors } from '../../theme';
 
 export function PortionRowsEditor({ rows, onChange, badRows = [] }: { rows: PortionRow[]; onChange(r: PortionRow[]): void; badRows?: number[] }) {
@@ -23,12 +24,12 @@ export function PortionRowsEditor({ rows, onChange, badRows = [] }: { rows: Port
             <View style={styles.grams}>
               <Field label={t('product.portionGrams')} value={p.gramsText} inputMode="decimal" onChangeText={(v) => update(i, { gramsText: v })} />
             </View>
-            <Button label={t('editor.remove')} variant="secondary" onPress={() => onChange(rows.filter((_, j) => j !== i))} />
+            <Button variant="outline" onPress={() => onChange(rows.filter((_, j) => j !== i))}><UiText>{t('editor.remove')}</UiText></Button>
           </View>
           {badRows.includes(i) && <Text style={styles.error}>{t('product.invalidNumber', { field: t('product.portionGrams') })}</Text>}
         </View>
       ))}
-      <Button label={t('product.addPortion')} variant="secondary" onPress={() => onChange([...rows, { label: {}, gramsText: '' }])} style={styles.add} />
+      <Button variant="outline" onPress={() => onChange([...rows, { label: {}, gramsText: '' }])} style={styles.add}><UiText>{t('product.addPortion')}</UiText></Button>
     </View>
   );
 }

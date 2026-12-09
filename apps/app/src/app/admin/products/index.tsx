@@ -11,7 +11,8 @@ import { PageFrame } from '../../../components/PageFrame';
 import { Title, Heading, Muted } from '../../../components/Typography';
 import { FoodAutocomplete } from '../../../components/FoodAutocomplete';
 import { NewProductDialog } from '../../../components/products/NewProductDialog';
-import { Button } from '../../../components/Button';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { colors } from '../../../theme';
 
 export default function Products() {
@@ -26,7 +27,7 @@ export default function Products() {
       <Heading>{t('product.findAny')}</Heading>
       <FoodAutocomplete onSelect={(f) => open(f.id)} onCreateNew={(name) => setCreating(name)} />
       <View style={styles.row}>
-        <Button label={t('product.new')} onPress={() => setCreating('')} />
+        <Button onPress={() => setCreating('')}><Text>{t('product.new')}</Text></Button>
       </View>
       <Heading>{t('product.custom')}</Heading>
       {list.isPending && <ActivityIndicator color={colors.ink} />}

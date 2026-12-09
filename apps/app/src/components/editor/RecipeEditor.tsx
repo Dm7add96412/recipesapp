@@ -11,7 +11,8 @@ import { LocalizedTextField } from './LocalizedTextField';
 import { IngredientRowEditor } from './IngredientRowEditor';
 import { NutritionPreview } from './NutritionPreview';
 import { Field } from '../Field';
-import { Button } from '../Button';
+import { Button } from '@/components/ui/button';
+import { Text as UiText } from '@/components/ui/text';
 import { ToggleChip } from '../Chip';
 import { Heading } from '../Typography';
 import { colors, fonts } from '../../theme';
@@ -89,7 +90,7 @@ export function RecipeEditor({ initial, recipeId, extra }: {
         <IngredientRowEditor key={i} line={line} index={i} count={draft.lines.length}
           onChange={(p) => d.updateLine(i, p)} onRemove={() => d.removeLine(i)} onMove={(delta) => d.moveLine(i, delta)} />
       ))}
-      <Button label={t('editor.addIngredient')} variant="secondary" onPress={d.addLine} style={styles.add} />
+      <Button variant="outline" onPress={d.addLine} style={styles.add}><UiText>{t('editor.addIngredient')}</UiText></Button>
       <NutritionPreview result={d.nutrition} />
 
       <Heading>{t('editor.steps')}</Heading>
@@ -100,14 +101,14 @@ export function RecipeEditor({ initial, recipeId, extra }: {
             <LocalizedTextField label={t('editor.steps')} value={s.text} onChange={(text) => d.updateStep(i, { text })} multiline />
             <View style={styles.stepFoot}>
               <View style={styles.timer}><Field label={t('editor.timer')} value={s.timerText} inputMode="numeric" onChangeText={(v) => d.updateStep(i, { timerText: v })} /></View>
-              <Button label="↑" variant="secondary" onPress={() => d.moveStep(i, -1)} disabled={i === 0} />
-              <Button label="↓" variant="secondary" onPress={() => d.moveStep(i, 1)} disabled={i === draft.steps.length - 1} />
-              <Button label={t('editor.remove')} variant="secondary" onPress={() => d.removeStep(i)} />
+              <Button variant="outline" onPress={() => d.moveStep(i, -1)} disabled={i === 0}><UiText>↑</UiText></Button>
+              <Button variant="outline" onPress={() => d.moveStep(i, 1)} disabled={i === draft.steps.length - 1}><UiText>↓</UiText></Button>
+              <Button variant="outline" onPress={() => d.removeStep(i)}><UiText>{t('editor.remove')}</UiText></Button>
             </View>
           </View>
         </View>
       ))}
-      <Button label={t('editor.addStep')} variant="secondary" onPress={d.addStep} style={styles.add} />
+      <Button variant="outline" onPress={d.addStep} style={styles.add}><UiText>{t('editor.addStep')}</UiText></Button>
 
       <LocalizedTextField label={t('editor.notes')} value={draft.notes} onChange={d.setNotes} multiline />
       {extra?.(d)}
@@ -120,11 +121,11 @@ export function RecipeEditor({ initial, recipeId, extra }: {
       )}
       {saveError && <Text style={styles.error}>{saveError}</Text>}
       <View style={styles.footer}>
-        <Button label={t('app.save')} onPress={save} disabled={!check.ok} busy={busy} />
+        <Button onPress={save} disabled={!check.ok} busy={busy}><UiText>{t('app.save')}</UiText></Button>
         {recipeId && (
-          <Button label={confirmDelete ? t('app.confirmDelete') : t('app.delete')} variant="danger" onPress={remove} disabled={busy} />
+          <Button variant="destructive" onPress={remove} disabled={busy}><UiText>{confirmDelete ? t('app.confirmDelete') : t('app.delete')}</UiText></Button>
         )}
-        {confirmDelete && <Button label={t('app.cancel')} variant="secondary" onPress={() => setConfirmDelete(false)} />}
+        {confirmDelete && <Button variant="outline" onPress={() => setConfirmDelete(false)}><UiText>{t('app.cancel')}</UiText></Button>}
       </View>
     </View>
   );
