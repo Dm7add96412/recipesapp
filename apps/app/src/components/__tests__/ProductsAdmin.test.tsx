@@ -27,6 +27,17 @@ it('deleting a used product shows where it is used', async () => {
   expect(screen.getByText('Nut cake').props.accessibilityHint).toBe('/recipes/nut-cake');
 });
 
+it('saving a custom product shows a Saved badge', async () => {
+  const custom = food({ id: ID, source: 'custom', name: { en: 'Almond butter' } });
+  apiSend.mockResolvedValue(custom);
+  await render(<ProductDetail food={custom} groups={groups} />);
+  expect(screen.queryByTestId('saved-badge')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(apiSend).toHaveBeenCalledWith('PUT', `/api/admin/foods/${ID}`, expect.anything(), expect.anything());
+  expect(await screen.findByTestId('saved-badge')).toBeTruthy();
+  expect(screen.getByText('✓ Saved')).toBeTruthy();
+});
+
 it('Fineli product shows conversion editor but not nutrient inputs', async () => {
   await render(<ProductDetail food={food({ id: ID, source: 'fineli' })} groups={groups} />);
   expect(screen.getByText("Nutrition values come from Fineli and can't be edited.")).toBeTruthy();

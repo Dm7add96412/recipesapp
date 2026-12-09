@@ -54,12 +54,17 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
               gramsPerDl: food.conversion.gramsPerDl, portions: food.conversion.portions, groupIds: food.groupIds }}
             submitError={error}
             onSubmit={async (input) => {
-              setStatus(null);
+              setError(null);
               try {
                 saved(await apiSend('PUT', `/api/admin/foods/${food.id}`, { ...input, groupIds: food.groupIds }, foodSummarySchema));
                 setStatus(t('editor.saved'));
-              } catch { setError(t('product.saveFailed')); }
+              } catch { setStatus(null); setError(t('product.saveFailed')); }
             }}
+            status={status && (
+              <View style={styles.badge} testID="saved-badge" accessibilityLiveRegion="polite">
+                <Text style={styles.badgeText}>✓ {status}</Text>
+              </View>
+            )}
             actions={(
               <>
                 <Button label={confirm ? t('app.confirmDelete') : t('app.delete')} variant="danger" onPress={remove} />
@@ -67,7 +72,6 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
               </>
             )}
           />
-          {status && <Text style={styles.ok}>{status}</Text>}
         </>
       ) : (
         <>
@@ -106,5 +110,7 @@ const styles = StyleSheet.create({
   used: { borderWidth: 1, borderColor: colors.rule, borderRadius: 4, padding: 10, gap: 4 },
   usedTitle: { fontWeight: '700', color: colors.rule },
   link: { color: colors.rule, textDecorationLine: 'underline' },
-  ok: { color: colors.ok },
+  badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999,
+    backgroundColor: '#E3EDDC', borderWidth: 1, borderColor: colors.ok },
+  badgeText: { color: colors.ok, fontWeight: '700', fontSize: 13 },
 });

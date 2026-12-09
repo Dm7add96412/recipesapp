@@ -29,9 +29,11 @@ export interface ProductFormProps {
   aiFill?: boolean;
   /** Extra buttons shown beside Save, on the same row (e.g. Delete on the edit view). */
   actions?: ReactNode;
+  /** Shown at the start of the button row, e.g. a "Saved" badge. */
+  status?: ReactNode;
 }
 
-export function ProductForm({ initialName, initial, onSubmit, submitError, aiFill, actions }: ProductFormProps) {
+export function ProductForm({ initialName, initial, onSubmit, submitError, aiFill, actions, status }: ProductFormProps) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const [name, setName] = useState<LocalizedText>(initial?.name ?? (initialName ? { [lang]: initialName } : {}));
@@ -114,6 +116,7 @@ export function ProductForm({ initialName, initial, onSubmit, submitError, aiFil
       <PortionRowsEditor rows={portions} onChange={setPortions} badRows={badRows} />
       {(errors.form || submitError) && <Text style={styles.error}>{errors.form ?? submitError}</Text>}
       <View style={styles.actions}>
+        {status}
         <Button label={t('app.save')} onPress={submit} busy={busy} />
         {actions}
       </View>
@@ -126,5 +129,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: { flexBasis: 160, flexGrow: 1 },
   error: { color: colors.danger },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', gap: 10 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
 });
