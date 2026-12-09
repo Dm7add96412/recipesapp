@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { render as rtlRender, screen, fireEvent, within } from '@testing-library/react-native';
+import { PortalHost } from '@rn-primitives/portal';
 import { RecipeEditor } from '../editor/RecipeEditor';
 import * as api from '../../lib/api';
 import { recipe, food } from '../../__fixtures__/recipe';
@@ -8,6 +9,8 @@ jest.mock('../../lib/api', () => ({ ...jest.requireActual('../../lib/api'), apiG
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({ router: { replace: (h: string) => mockReplace(h) } }));
 const apiSend = api.apiSend as jest.Mock;
+// Dialogs render into the app's portal host.
+const render = (ui: React.ReactElement) => rtlRender(<>{ui}<PortalHost /></>);
 
 beforeEach(async () => { apiSend.mockReset(); mockReplace.mockReset(); await i18n.changeLanguage('en'); });
 
@@ -35,7 +38,7 @@ it('delete asks for confirmation first', async () => {
   await render(<RecipeEditor initial={valid()} recipeId="11111111-1111-4111-8111-111111111111" />);
   await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
   expect(apiSend).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByRole('button', { name: 'Delete permanently?' }));
+  await fireEvent.press(within(screen.getByTestId('confirm-delete')).getByRole('button', { name: 'Delete' }));
   expect(apiSend).toHaveBeenCalledWith('DELETE', '/api/admin/recipes/11111111-1111-4111-8111-111111111111', undefined, expect.anything());
   expect(mockReplace).toHaveBeenCalledWith('/admin');
 });

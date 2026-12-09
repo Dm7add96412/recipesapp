@@ -11,13 +11,13 @@ import { Button } from '@/components/ui/button';
 import { Text as UiText } from '@/components/ui/text';
 import { Heading, Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
+import { ConfirmDelete } from '../ConfirmDelete';
 
 function GroupRow({ group, onChanged }: { group: GroupSummary; onChanged(): void }) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState<LocalizedText>(group.name);
-  const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState(false);
   const label = pickText(group.name, lang)?.text ?? '?';
 
@@ -39,21 +39,13 @@ function GroupRow({ group, onChanged }: { group: GroupSummary; onChanged(): void
         <Muted>{t('groups.foods', { count: group.foodCount })}{group.fineliClass ? ` · Fineli ${group.fineliClass}` : ''}</Muted>
         <View style={styles.spacer} />
         <Button accessibilityLabel={`${t('editor.change')} ${label}`} variant="outline" onPress={() => setEditing((e) => !e)}><UiText>{t('editor.change')}</UiText></Button>
-        <Button accessibilityLabel={`${t('app.delete')} ${label}`} variant="outline" onPress={() => setConfirm(true)}><UiText>{t('app.delete')}</UiText></Button>
+        <ConfirmDelete title={t('app.confirmDelete')} description={t('groups.deleteConfirm', { count: group.foodCount })} onConfirm={remove}
+          trigger={<Button accessibilityLabel={`${t('app.delete')} ${label}`} variant="outline"><UiText>{t('app.delete')}</UiText></Button>} />
       </View>
       {editing && (
         <View style={styles.edit}>
           <LocalizedTextField label={t('groups.name')} value={name} onChange={setName} />
           <Button onPress={rename} style={styles.left}><UiText>{t('app.save')}</UiText></Button>
-        </View>
-      )}
-      {confirm && (
-        <View style={styles.confirm}>
-          <Text style={styles.warn}>{t('groups.deleteConfirm', { count: group.foodCount })}</Text>
-          <View style={styles.row}>
-            <Button variant="destructive" onPress={remove}><UiText>{t('app.confirmDelete')}</UiText></Button>
-            <Button variant="outline" onPress={() => setConfirm(false)}><UiText>{t('app.cancel')}</UiText></Button>
-          </View>
         </View>
       )}
       {error && <Text style={styles.warn}>{t('app.error')}</Text>}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, Modal, StyleSheet, Linking } from 'react-native';
+import { View, Text, StyleSheet, Linking } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -11,8 +11,10 @@ import { formatDateTime } from '../../lib/format';
 import { Button } from '@/components/ui/button';
 import { Text as UiText } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { ExternalLink } from 'lucide-react-native';
-import { Heading, Muted } from '../Typography';
+import { ExternalLink, FileArchive, RefreshCw, TriangleAlert } from 'lucide-react-native';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
 
 export const FINELI_DOWNLOAD_URL = { en: 'https://fineli.fi/fineli/en/avoin-data', fi: 'https://fineli.fi/fineli/fi/avoin-data' } as const;
@@ -58,8 +60,9 @@ export function FineliSyncCard() {
   const close = () => { if (!busy) { setOpen(false); setPicked(null); setResult(null); setError(null); } };
 
   return (
-    <View style={styles.card}>
-      <Heading style={styles.h}>{t('fineli.title')}</Heading>
+    <Card className="my-2 gap-3 py-4">
+      <CardHeader className="px-4"><CardTitle className="font-serif-bold text-xl">{t('fineli.title')}</CardTitle></CardHeader>
+      <CardContent className="gap-1.5 px-4">
       {syncs.isPending ? <Muted>{t('app.loading')}</Muted> : last?.finishedAt ? (
         <>
           <Text style={styles.text}>{t('fineli.lastSynced', { time: formatDateTime(last.finishedAt, lang) })}</Text>
@@ -68,46 +71,41 @@ export function FineliSyncCard() {
         </>
       ) : <Text style={styles.text}>{t('fineli.never')}</Text>}
       {newest?.status === 'failed' && (
-        <View style={styles.banner} accessibilityRole="alert">
-          <Text style={styles.bannerText}>{t('fineli.failed', { time: formatDateTime(newest.finishedAt ?? newest.startedAt, lang), error: newest.error ?? '' })}</Text>
+        <View className="bg-destructive/10 border-destructive/40 mt-1 flex-row items-start gap-2 rounded-md border p-2.5" accessibilityRole="alert">
+          <Icon as={TriangleAlert} size={16} className="text-destructive mt-0.5" />
+          <Text className="text-destructive flex-1 text-sm">{t('fineli.failed', { time: formatDateTime(newest.finishedAt ?? newest.startedAt, lang), error: newest.error ?? '' })}</Text>
         </View>
       )}
-      <Button onPress={() => setOpen(true)} style={styles.left}><UiText>{t('fineli.sync')}</UiText></Button>
+        <Button onPress={() => setOpen(true)} className="mt-2 self-start"><Icon as={RefreshCw} /><UiText>{t('fineli.sync')}</UiText></Button>
+      </CardContent>
 
-      <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-        <View style={styles.backdrop}>
-          <View style={styles.dialog}>
-            <Heading>{t('fineli.sync')}</Heading>
-            <Text style={styles.text}>{t('fineli.dialogText')}</Text>
+      <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
+        <DialogContent className="bg-card" closeLabel={t('app.close')}>
+          <DialogHeader>
+            <DialogTitle className="font-serif-bold text-xl">{t('fineli.sync')}</DialogTitle>
+            <DialogDescription>{t('fineli.dialogText')}</DialogDescription>
+          </DialogHeader>
             <Button variant="outline" size="sm" className="self-start" accessibilityRole="link" onPress={() => void Linking.openURL(FINELI_DOWNLOAD_URL[lang])}>
               <UiText>{t('fineli.openFineli')}</UiText><Icon as={ExternalLink} />
             </Button>
             <View style={styles.row}>
-              <Button variant="outline" onPress={choose} disabled={busy}><UiText>{t('fineli.chooseFile')}</UiText></Button>
+              <Button variant="outline" onPress={choose} disabled={busy}><Icon as={FileArchive} /><UiText>{t('fineli.chooseFile')}</UiText></Button>
               {picked && <Text style={styles.text}>{picked.name}</Text>}
-            </View>
-            <View style={styles.row}>
-              <Button accessibilityLabel={t('fineli.start')} onPress={start} disabled={!picked} busy={busy}><UiText>{busy ? t('fineli.syncing') : t('fineli.start')}</UiText></Button>
-              <Button variant="outline" onPress={close} disabled={busy}><UiText>{t('app.close')}</UiText></Button>
             </View>
             {result?.status === 'succeeded' && <Text style={styles.ok}>{countsText(result)}</Text>}
             {error && <Text style={styles.err}>{error}</Text>}
-          </View>
-        </View>
-      </Modal>
-    </View>
+            <DialogFooter>
+              <Button accessibilityLabel={t('fineli.start')} onPress={start} disabled={!picked} busy={busy}><UiText>{busy ? t('fineli.syncing') : t('fineli.start')}</UiText></Button>
+              <Button variant="outline" onPress={close} disabled={busy}><UiText>{t('app.close')}</UiText></Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderColor: colors.line, borderRadius: 4, padding: 12, gap: 6, backgroundColor: colors.paper, marginVertical: 8 },
-  h: { marginTop: 0 },
   text: { color: colors.ink, fontFamily: fonts.serif },
-  banner: { backgroundColor: colors.danger, borderRadius: 4, padding: 8 },
-  bannerText: { color: colors.paper },
-  left: { alignSelf: 'flex-start', marginTop: 4 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(59,42,26,0.4)', alignItems: 'center', justifyContent: 'center', padding: 12 },
-  dialog: { backgroundColor: colors.parchment, borderRadius: 6, padding: 16, width: '100%', maxWidth: 520, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   ok: { color: colors.ok },
   err: { color: colors.danger },

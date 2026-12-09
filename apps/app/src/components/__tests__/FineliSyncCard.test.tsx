@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PortalHost } from '@rn-primitives/portal';
 import * as DocumentPicker from 'expo-document-picker';
 import { FineliSyncCard } from '../admin/FineliSyncCard';
 import * as api from '../../lib/api';
@@ -18,7 +19,7 @@ const fmt = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { d
 let client: QueryClient;
 const renderCard = () => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
-  return render(<QueryClientProvider client={client}><FineliSyncCard /></QueryClientProvider>);
+  return render(<QueryClientProvider client={client}><FineliSyncCard /><PortalHost /></QueryClientProvider>);
 };
 afterEach(() => { client?.clear(); });
 

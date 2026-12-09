@@ -66,9 +66,12 @@ function DialogContent({
   className,
   portalHost,
   children,
+  closeLabel = 'Close',
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   portalHost?: string;
+  /** Screen-reader name of the × button (pass the translated word). */
+  closeLabel?: string;
 }) {
   return (
     <DialogPortal hostName={portalHost}>
@@ -90,12 +93,13 @@ function DialogContent({
                 web: 'ring-offset-background focus:ring-ring data-[state=open]:bg-accent transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-offset-2',
               })
             )}
-            hitSlop={12}>
+            hitSlop={12}
+            accessibilityLabel={closeLabel}>
             <Icon
               as={X}
               className={cn('text-accent-foreground web:pointer-events-none size-4 shrink-0')}
             />
-            <Text className="sr-only">Close</Text>
+            <Text className="sr-only">{closeLabel}</Text>
           </DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </DialogOverlay>

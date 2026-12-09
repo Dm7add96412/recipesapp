@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
+import { PortalHost } from '@rn-primitives/portal';
 import { IngredientRowEditor } from '../editor/IngredientRowEditor';
 import { ProductForm } from '../products/ProductForm';
 import type { DraftLine } from '../../hooks/useRecipeDraft';
@@ -16,8 +17,9 @@ afterEach(() => jest.useRealTimers());
 
 function Harness({ initial, onLine }: { initial: DraftLine; onLine?: (l: DraftLine) => void }) {
   const [line, setLine] = useState(initial);
-  return <IngredientRowEditor index={0} count={1} line={line} onChange={(p) => { const l = { ...line, ...p }; setLine(l); onLine?.(l); }}
-    onRemove={jest.fn()} onMove={jest.fn()} />;
+  // The app layout hosts portals; the new-product dialog renders into one.
+  return <><IngredientRowEditor index={0} count={1} line={line} onChange={(p) => { const l = { ...line, ...p }; setLine(l); onLine?.(l); }}
+    onRemove={jest.fn()} onMove={jest.fn()} /><PortalHost /></>;
 }
 
 it('unit select only offers convertible units', async () => {

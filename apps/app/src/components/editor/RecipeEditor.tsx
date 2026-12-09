@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { CATEGORIES, EQUIPMENT, recipeDetailSchema, type RecipeDetail } from '@recipes/shared';
+import { CATEGORIES, EQUIPMENT, pickText, recipeDetailSchema, type RecipeDetail } from '@recipes/shared';
+import { useLang } from '../../lib/i18n';
 import { apiSend } from '../../lib/api';
 import { queryClient } from '../../lib/query';
 import { useRecipeDraft, type ImportDraftWithMatches, type RecipeDraftApi } from '../../hooks/useRecipeDraft';
@@ -16,6 +17,7 @@ import { Text as UiText } from '@/components/ui/text';
 import { ToggleChip } from '../ToggleChip';
 import { Heading } from '../Typography';
 import { colors, fonts } from '../../theme';
+import { ConfirmDelete } from '../ConfirmDelete';
 
 export function RecipeEditor({ initial, recipeId, extra }: {
   initial?: RecipeDetail | ImportDraftWithMatches;
@@ -24,11 +26,11 @@ export function RecipeEditor({ initial, recipeId, extra }: {
   extra?: (d: RecipeDraftApi) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const { lang } = useLang();
   const d = useRecipeDraft(initial);
   const { draft } = d;
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const check = d.toInput();
 
   const save = async () => {
@@ -49,7 +51,6 @@ export function RecipeEditor({ initial, recipeId, extra }: {
 
   const remove = async () => {
     if (!recipeId) return;
-    if (!confirmDelete) { setConfirmDelete(true); return; }
     setBusy(true);
     try {
       await apiSend('DELETE', `/api/admin/recipes/${recipeId}`, undefined, z.null());
@@ -123,9 +124,9 @@ export function RecipeEditor({ initial, recipeId, extra }: {
       <View style={styles.footer}>
         <Button onPress={save} disabled={!check.ok} busy={busy}><UiText>{t('app.save')}</UiText></Button>
         {recipeId && (
-          <Button variant="destructive" onPress={remove} disabled={busy}><UiText>{confirmDelete ? t('app.confirmDelete') : t('app.delete')}</UiText></Button>
+          <ConfirmDelete title={t('app.confirmDelete')} description={pickText(draft.title, lang)?.text} onConfirm={remove}
+            trigger={<Button variant="destructive" disabled={busy}><UiText>{t('app.delete')}</UiText></Button>} />
         )}
-        {confirmDelete && <Button variant="outline" onPress={() => setConfirmDelete(false)}><UiText>{t('app.cancel')}</UiText></Button>}
       </View>
     </View>
   );

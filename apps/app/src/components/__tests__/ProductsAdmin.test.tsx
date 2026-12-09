@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { render as rtlRender, screen, fireEvent, within } from '@testing-library/react-native';
+import { PortalHost } from '@rn-primitives/portal';
 import { ProductDetail } from '../products/ProductDetail';
 import { GroupsAdmin } from '../products/GroupsAdmin';
 import * as api from '../../lib/api';
@@ -11,6 +12,9 @@ jest.mock('expo-router', () => {
   return { Link: ({ children, href }: { children: React.ReactNode; href: string }) => <Text accessibilityHint={String(href)}>{children}</Text>, router: { replace: jest.fn() } };
 });
 const apiSend = api.apiSend as jest.Mock;
+// Dialogs render into the app's portal host.
+const render = (ui: React.ReactElement) => rtlRender(<>{ui}<PortalHost /></>);
+const confirmInDialog = async () => fireEvent.press(within(screen.getByTestId('confirm-delete')).getByRole('button', { name: 'Delete' }));
 const { ApiError } = jest.requireActual('../../lib/api');
 const ID = '6f1c2c2e-6c53-4c38-9a8c-0f4f3d3c1a11';
 const groups = [{ id: '11111111-1111-4111-8111-111111111111', name: { en: 'Nuts' }, fineliClass: null, foodCount: 4 }];
@@ -21,8 +25,10 @@ it('deleting a used product shows where it is used', async () => {
   apiSend.mockRejectedValue(new ApiError(409, { error: 'food_in_use', recipes: [{ slug: 'nut-cake', title: { en: 'Nut cake' } }] }));
   await render(<ProductDetail food={food({ id: ID, source: 'custom', name: { en: 'Almond butter' } })} groups={groups} />);
   await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Delete permanently?' }));
+  expect(apiSend).not.toHaveBeenCalled();
+  await confirmInDialog();
   expect(apiSend).toHaveBeenCalledWith('DELETE', `/api/admin/foods/${ID}`, undefined, expect.anything());
+  expect(screen.queryByTestId('confirm-delete')).toBeNull();
   expect(await screen.findByText('Used in:')).toBeTruthy();
   expect(screen.getByText('Nut cake').props.accessibilityHint).toBe('/recipes/nut-cake');
 });
@@ -69,9 +75,9 @@ it('deleting a group warns how many foods it is removed from', async () => {
   const onChanged = jest.fn();
   await render(<GroupsAdmin groups={groups} onChanged={onChanged} />);
   await fireEvent.press(screen.getByRole('button', { name: 'Delete Nuts' }));
-  expect(screen.getByText('This removes the group from 4 foods. Delete?')).toBeTruthy();
+  expect(within(screen.getByTestId('confirm-delete')).getByText('This removes the group from 4 foods. Delete?')).toBeTruthy();
   expect(apiSend).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByRole('button', { name: 'Delete permanently?' }));
+  await confirmInDialog();
   expect(apiSend).toHaveBeenCalledWith('DELETE', `/api/admin/groups/${groups[0]!.id}`, undefined, expect.anything());
   expect(onChanged).toHaveBeenCalled();
 });

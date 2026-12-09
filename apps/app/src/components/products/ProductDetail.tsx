@@ -18,6 +18,7 @@ import { Check } from 'lucide-react-native';
 import { Text as UiText } from '@/components/ui/text';
 import { Title, Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
+import { ConfirmDelete } from '../ConfirmDelete';
 
 const usedInSchema = z.object({ error: z.literal('food_in_use'), recipes: z.array(z.object({ slug: z.string(), title: z.record(z.string(), z.string()) })) });
 
@@ -25,7 +26,6 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
   const { t } = useTranslation();
   const { lang } = useLang();
   const [food, setFood] = useState(initial);
-  const [confirm, setConfirm] = useState(false);
   const [usedIn, setUsedIn] = useState<Array<{ slug: string; title: LocalizedText }> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -34,8 +34,7 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
   const saved = (f: FoodSummary) => { setFood(f); void queryClient.invalidateQueries(); };
 
   const remove = async () => {
-    if (!confirm) { setConfirm(true); return; }
-    setConfirm(false); setError(null);
+    setError(null);
     try {
       await apiSend('DELETE', `/api/admin/foods/${food.id}`, undefined, z.null());
       await queryClient.invalidateQueries();
@@ -72,8 +71,8 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
             )}
             actions={(
               <>
-                <Button variant="destructive" onPress={remove}><UiText>{confirm ? t('app.confirmDelete') : t('app.delete')}</UiText></Button>
-                {confirm && <Button variant="outline" onPress={() => setConfirm(false)}><UiText>{t('app.cancel')}</UiText></Button>}
+                <ConfirmDelete title={t('app.confirmDelete')} description={name?.text} onConfirm={remove}
+                  trigger={<Button variant="destructive"><UiText>{t('app.delete')}</UiText></Button>} />
               </>
             )}
           />
