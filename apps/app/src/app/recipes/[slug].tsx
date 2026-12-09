@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text as UiText } from '@/components/ui/text';
-import { ArrowLeft } from 'lucide-react-native';
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { ArrowLeft, Minus, Plus } from 'lucide-react-native';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { pickText } from '@recipes/shared';
@@ -60,9 +62,9 @@ export default function RecipePage() {
       <View style={styles.meta}>
         <View style={styles.stepper}>
           <Muted>{t('recipe.servings')}</Muted>
-          <Pressable onPress={() => setServings(Math.max(1, s - 1))} accessibilityLabel="−" style={styles.stepBtn}><Text style={styles.stepText}>−</Text></Pressable>
+          <Button variant="outline" size="icon" className="size-8 rounded-full" onPress={() => setServings(Math.max(1, s - 1))} accessibilityLabel="−"><Icon as={Minus} /></Button>
           <Text style={styles.servings}>{s}</Text>
-          <Pressable onPress={() => setServings(s + 1)} accessibilityLabel="+" style={styles.stepBtn}><Text style={styles.stepText}>+</Text></Pressable>
+          <Button variant="outline" size="icon" className="size-8 rounded-full" onPress={() => setServings(s + 1)} accessibilityLabel="+"><Icon as={Plus} /></Button>
         </View>
         <Muted>{t('recipe.total')} {formatMinutes(recipe.totalMinutes, t)}</Muted>
         {recipe.activeMinutes ? <Muted>{t('recipe.active')} {formatMinutes(recipe.activeMinutes, t)}</Muted> : null}
@@ -70,14 +72,15 @@ export default function RecipePage() {
         <Muted>{recipe.equipment.length ? recipe.equipment.map((e) => t(`equipment.${e}`)).join(', ') : t('equipment.none')}</Muted>
       </View>
       <Ornament />
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {TABS.map((k) => (
-          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
-            style={[styles.tab, tab === k && styles.tabActive]}>
-            <Text style={[styles.tabText, tab === k && styles.tabTextActive]}>{t(`recipe.${k}`)}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mb-3.5">
+        <TabsList className="h-11 w-full web:w-full">
+          {TABS.map((k) => (
+            <TabsTrigger key={k} value={k} className={cn('flex-1 py-1.5', tab === k && 'bg-card shadow-sm')}>
+              <UiText className={cn('font-serif text-base', tab === k ? 'font-serif-bold text-foreground' : 'text-muted-foreground')}>{t(`recipe.${k}`)}</UiText>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       {/* All tabs stay mounted so running timers, ticked steps and unit choices survive tab switches. */}
       <View style={tab === 'ingredients' ? undefined : styles.hidden}><IngredientsTab recipe={recipe} servings={s} /></View>
       <View style={tab === 'steps' ? undefined : styles.hidden}><StepsTab recipe={recipe} /></View>
@@ -92,14 +95,7 @@ const styles = StyleSheet.create({
   intro: { textAlign: 'center', fontStyle: 'italic', marginBottom: 8 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center', alignItems: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  stepBtn: { width: 32, height: 32, borderWidth: 1, borderColor: colors.ink, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  stepText: { fontSize: 18, color: colors.ink },
   servings: { fontFamily: fonts.serifBold, fontSize: 18, color: colors.ink, minWidth: 24, textAlign: 'center' },
-  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.rule, marginBottom: 14 },
-  tab: { flex: 1, paddingVertical: 10, alignItems: 'center' },
-  tabActive: { borderBottomWidth: 3, borderBottomColor: colors.rule },
-  tabText: { fontFamily: fonts.serif, fontSize: 16, color: colors.inkSoft },
-  tabTextActive: { fontFamily: fonts.serifBold, color: colors.ink },
   notes: { marginTop: 20, fontStyle: 'italic' },
   hidden: { display: 'none' },
 });

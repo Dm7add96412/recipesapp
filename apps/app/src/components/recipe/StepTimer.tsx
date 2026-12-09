@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors } from '../../theme';
+import { BellRing, Pause, Timer } from 'lucide-react-native';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 
 function alarm() {
   const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { vibrate?: (p: number[]) => boolean }) : undefined;
@@ -42,17 +45,12 @@ export function StepTimer({ minutes }: { minutes: number }) {
 
   const start = () => { fired.current = false; setDone(false); setEndsAt(Date.now() + minutes * 60_000); };
   const label = endsAt !== null ? t('recipe.timerRunning', { time: mmss(left) }) : done ? t('recipe.timerDone') : t('recipe.startTimer', { count: minutes });
+  const running = endsAt !== null;
   return (
-    <Pressable onPress={endsAt !== null ? () => setEndsAt(null) : start} accessibilityRole="button" style={[styles.btn, done && styles.done]}>
-      <Text style={[styles.text, done && styles.doneText]} accessibilityElementsHidden importantForAccessibility="no">⏲</Text>
-      <Text style={[styles.text, done && styles.doneText]}>{label}</Text>
-    </Pressable>
+    <Button variant={done ? 'destructive' : 'outline'} size="sm" onPress={running ? () => setEndsAt(null) : start}
+      className={cn('mt-1.5 self-start', !done && 'border-ring')}>
+      <Icon as={running ? Pause : done ? BellRing : Timer} className={done ? undefined : 'text-ring'} />
+      <Text className={done ? undefined : 'text-ring'}>{label}</Text>
+    </Button>
   );
 }
-
-const styles = StyleSheet.create({
-  btn: { alignSelf: 'flex-start', flexDirection: 'row', gap: 6, borderWidth: 1, borderColor: colors.rule, borderRadius: 4, paddingHorizontal: 10, paddingVertical: 6, marginTop: 6 },
-  text: { color: colors.rule, fontWeight: '600' },
-  done: { backgroundColor: colors.rule },
-  doneText: { color: colors.paper },
-});
