@@ -20,13 +20,15 @@ describe('parseProductReply', () => {
     if (!r.ok) return;
     expect(r.product.name).toEqual({ en: 'Protein pudding, vanilla', fi: 'Proteiinivanukas, vanilja' });
     expect(r.product.brand).toBe('Valio Profeel');
-    expect(r.product.per100g).toMatchObject({ kcal: 72, protein: 10, carbs: 5.2, fibre: null, salt: 0.15 });
+    expect(r.product.per100g).toMatchObject({ kcal: 72, protein: 10, carbs: 5.2, salt: 0.15 });
+    expect(r.product.per100g).not.toHaveProperty('fibre');
+    expect(r.product).not.toHaveProperty('gramsPerDl');
     expect(r.product.portions).toEqual([{ label: { en: '1 cup', fi: '1 purkki' }, grams: 200 }]);
   });
 
-  it('keeps missing nutrients as null, never 0', () => {
-    const r = parseProductReply('{"name":{"en":"Oat drink"},"per100g":{"kcal":45,"protein":1,"carbs":6.5,"fat":1.5}}');
-    expect(r.ok && r.product.per100g).toEqual({ kcal: 45, protein: 1, carbs: 6.5, fat: 1.5, sugar: null, satFat: null, fibre: null, salt: null });
+  it('leaves missing nutrients out, never 0', () => {
+    const r = parseProductReply('{"name":{"en":"Oat drink"},"per100g":{"kcal":45,"protein":1,"carbs":6.5,"fat":1.5,"salt":null}}');
+    expect(r.ok && r.product.per100g).toEqual({ kcal: 45, protein: 1, carbs: 6.5, fat: 1.5 });
     expect(r.ok && r.product.brand).toBeUndefined();
     expect(r.ok && r.product.portions).toBeUndefined();
   });
@@ -37,6 +39,24 @@ describe('parseProductReply', () => {
     expect(bad.ok).toBe(false);
     expect(!bad.ok && bad.errors.join('\n')).toMatch(/name/);
     expect(!bad.ok && bad.errors.join('\n')).toMatch(/kcal/);
+  });
+
+  it('treats null or empty gramsPerDl and portions as not given', () => {
+    const r = parseProductReply('{"name":{"en":"Bar"},"per100g":{},"gramsPerDl":null,"portions":[]}');
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.product).not.toHaveProperty('gramsPerDl');
+    expect(r.ok && r.product).not.toHaveProperty('portions');
+  });
+
+  it('tolerates small slips: empty brand, null language, 0 g/dl', () => {
+    const r = parseProductReply('{"name":{"en":"Granola","fi":null},"brand":"","per100g":{"kcal":450},"gramsPerDl":0,'
+      + '"portions":[{"label":{"en":"1 bowl","fi":""},"grams":50}]}');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.product.name).toEqual({ en: 'Granola' });
+    expect(r.product).not.toHaveProperty('brand');
+    expect(r.product).not.toHaveProperty('gramsPerDl');
+    expect(r.product.portions).toEqual([{ label: { en: '1 bowl' }, grams: 50 }]);
   });
 
   it('rejects junk number text instead of saving NaN', () => {

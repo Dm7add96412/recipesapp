@@ -60,6 +60,12 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
                 setStatus(t('editor.saved'));
               } catch { setError(t('product.saveFailed')); }
             }}
+            actions={(
+              <>
+                <Button label={confirm ? t('app.confirmDelete') : t('app.delete')} variant="danger" onPress={remove} />
+                {confirm && <Button label={t('app.cancel')} variant="secondary" onPress={() => setConfirm(false)} />}
+              </>
+            )}
           />
           {status && <Text style={styles.ok}>{status}</Text>}
         </>
@@ -78,12 +84,6 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
         </>
       )}
       <GroupPicker food={food} groups={groups} onSaved={saved} />
-      {food.source === 'custom' && (
-        <View style={styles.row}>
-          <Button label={confirm ? t('app.confirmDelete') : t('app.delete')} variant="danger" onPress={remove} />
-          {confirm && <Button label={t('app.cancel')} variant="secondary" onPress={() => setConfirm(false)} />}
-        </View>
-      )}
       {usedIn && (
         <View style={styles.used}>
           <Text style={styles.usedTitle}>{t('product.usedIn')}</Text>
@@ -103,7 +103,6 @@ const styles = StyleSheet.create({
   tr: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: colors.line },
   th: { fontFamily: fonts.serif, color: colors.ink },
   td: { fontFamily: fonts.serifBold, color: colors.ink },
-  row: { flexDirection: 'row', gap: 10 },
   used: { borderWidth: 1, borderColor: colors.rule, borderRadius: 4, padding: 10, gap: 4 },
   usedTitle: { fontWeight: '700', color: colors.rule },
   link: { color: colors.rule, textDecorationLine: 'underline' },

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { NUTRIENTS, customFoodInputSchema, parseAmount, type CustomFoodInput, type LocalizedText, type Nutrient, type ProductDraft } from '@recipes/shared';
@@ -13,7 +13,12 @@ import { Heading } from '../Typography';
 import { colors } from '../../theme';
 
 const REQUIRED: Nutrient[] = ['kcal', 'protein', 'carbs', 'fat'];
-const str = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n));
+/** A number as form text, never in exponent form (1e-7), which parseAmount would reject. */
+export const numText = (n: number) => {
+  const s = String(n);
+  return /e/i.test(s) ? n.toFixed(20).replace(/\.?0+$/, '') : s;
+};
+const str = (n: number | null | undefined) => (n === null || n === undefined ? '' : numText(n));
 
 export interface ProductFormProps {
   initialName?: string;
@@ -22,9 +27,11 @@ export interface ProductFormProps {
   submitError?: string | null;
   /** New products only: offer the copy-prompt "Fill from AI" panel. */
   aiFill?: boolean;
+  /** Extra buttons shown beside Save, on the same row (e.g. Delete on the edit view). */
+  actions?: ReactNode;
 }
 
-export function ProductForm({ initialName, initial, onSubmit, submitError, aiFill }: ProductFormProps) {
+export function ProductForm({ initialName, initial, onSubmit, submitError, aiFill, actions }: ProductFormProps) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const [name, setName] = useState<LocalizedText>(initial?.name ?? (initialName ? { [lang]: initialName } : {}));
@@ -40,11 +47,15 @@ export function ProductForm({ initialName, initial, onSubmit, submitError, aiFil
 
   /** Fill from a parsed AI reply. Parts the reply leaves out keep what was typed. */
   const fillFrom = (p: ProductDraft) => {
-    setName(p.name);
+    setName((s) => ({ ...s, ...p.name }));
     if (p.brand !== undefined) setBrand(p.brand);
-    setValues(Object.fromEntries(NUTRIENTS.map((n) => [n, str(p.per100g[n])])) as Record<Nutrient, string>);
-    if (p.gramsPerDl !== undefined) setGramsPerDl(str(p.gramsPerDl));
-    if (p.portions !== undefined) setPortions(p.portions.map((x) => ({ label: x.label, gramsText: String(x.grams) })));
+    setValues((s) => {
+      const next = { ...s };
+      for (const n of NUTRIENTS) { const v = p.per100g[n]; if (v !== undefined) next[n] = numText(v); }
+      return next;
+    });
+    if (p.gramsPerDl !== undefined) setGramsPerDl(numText(p.gramsPerDl));
+    if (p.portions !== undefined) setPortions(p.portions.map((x) => ({ label: x.label, gramsText: numText(x.grams) })));
     setErrors({});
     setBadRows([]);
   };
@@ -102,7 +113,10 @@ export function ProductForm({ initialName, initial, onSubmit, submitError, aiFil
       <Heading>{t('product.portions')}</Heading>
       <PortionRowsEditor rows={portions} onChange={setPortions} badRows={badRows} />
       {(errors.form || submitError) && <Text style={styles.error}>{errors.form ?? submitError}</Text>}
-      <Button label={t('app.save')} onPress={submit} busy={busy} />
+      <View style={styles.actions}>
+        <Button label={t('app.save')} onPress={submit} busy={busy} />
+        {actions}
+      </View>
     </View>
   );
 }
@@ -112,4 +126,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: { flexBasis: 160, flexGrow: 1 },
   error: { color: colors.danger },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', gap: 10 },
 });

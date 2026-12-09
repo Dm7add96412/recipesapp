@@ -21,8 +21,14 @@ export function TranslationPromptPanel({ d }: { d: RecipeDraftApi }) {
   const bearing = { title: draft.title, intro: draft.intro, notes: draft.notes, steps: draft.steps, ingredients: draft.lines };
 
   const copy = async () => {
-    await Clipboard.setStringAsync(buildTranslationPrompt(extractRecipeTexts(bearing)));
-    setStatus(t('import.copied'));
+    try {
+      await Clipboard.setStringAsync(buildTranslationPrompt(extractRecipeTexts(bearing)));
+      setErrors([]);
+      setStatus(t('import.copied'));
+    } catch {
+      setStatus(null);
+      setErrors([t('import.copyFailed')]);
+    }
   };
   const apply = () => {
     const res = parseTranslationResponse(answer, { steps: draft.steps.length, ingredients: draft.lines.length });
@@ -43,7 +49,7 @@ export function TranslationPromptPanel({ d }: { d: RecipeDraftApi }) {
         <ToggleChip label={t('translate.overwrite')} selected={overwrite} onPress={() => setOverwrite((o) => !o)} />
         <Button label={t('translate.apply')} onPress={apply} disabled={!answer.trim()} />
       </View>
-      {errors.map((e) => <Text key={e} style={styles.error}>{e}</Text>)}
+      {errors.map((e, i) => <Text key={i} style={styles.error}>{e}</Text>)}
       {status && <Text style={styles.ok}>{status}</Text>}
     </View>
   );

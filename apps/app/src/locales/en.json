@@ -196,6 +196,7 @@
     "step1": "1. Copy the prompt",
     "step1Help": "Paste it into any chat assistant, followed by your recipe text.",
     "copyPrompt": "Copy prompt",
+    "copyFailed": "Couldn't copy. Your browser blocked the clipboard.",
     "copied": "Copied!",
     "step2": "2. Paste the answer",
     "createDraft": "Create draft",

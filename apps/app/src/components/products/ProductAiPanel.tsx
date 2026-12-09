@@ -20,8 +20,14 @@ export function ProductAiPanel({ onFill }: { onFill(p: ProductDraft): void }) {
     return <Button label={t('productAi.open')} variant="secondary" onPress={() => setOpen(true)} style={styles.left} />;
   }
   const copy = async () => {
-    await Clipboard.setStringAsync(buildProductPrompt());
-    setStatus(t('import.copied'));
+    try {
+      await Clipboard.setStringAsync(buildProductPrompt());
+      setErrors([]);
+      setStatus(t('import.copied'));
+    } catch {
+      setStatus(null);
+      setErrors([t('import.copyFailed')]);
+    }
   };
   const fill = () => {
     const res = parseProductReply(reply);
@@ -36,9 +42,9 @@ export function ProductAiPanel({ onFill }: { onFill(p: ProductDraft): void }) {
       <Text style={styles.title}>{t('productAi.open')}</Text>
       <Muted>{t('productAi.help')}</Muted>
       <Button label={t('import.copyPrompt')} variant="secondary" onPress={copy} style={styles.left} />
-      <Field label={t('productAi.paste')} value={reply} onChangeText={setReply} multiline />
+      <Field label={t('productAi.paste')} value={reply} onChangeText={(v) => { setReply(v); setStatus(null); }} multiline />
       <Button label={t('productAi.fill')} onPress={fill} disabled={!reply.trim()} style={styles.left} />
-      {errors.map((e) => <Text key={e} style={styles.error}>{e}</Text>)}
+      {errors.map((e, i) => <Text key={i} style={styles.error}>{e}</Text>)}
       {status && <Text style={styles.ok}>{status}</Text>}
     </View>
   );

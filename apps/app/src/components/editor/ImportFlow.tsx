@@ -17,7 +17,7 @@ const matchResponse = z.object({ matches: z.array(importMatchResultSchema) });
 
 export function ImportFlow() {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
   const [text, setText] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,9 @@ export function ImportFlow() {
 
   if (initial) return <RecipeEditor initial={initial} extra={(d) => <TranslationPromptPanel d={d} />} />;
 
-  const copy = async () => { await Clipboard.setStringAsync(buildImportPrompt()); setCopied(true); };
+  const copy = async () => {
+    try { await Clipboard.setStringAsync(buildImportPrompt()); setCopied('ok'); } catch { setCopied('failed'); }
+  };
   const create = async () => {
     const parsed = parseImportedRecipe(text);
     if (!parsed.ok) { setErrors(parsed.errors); return; }
@@ -46,13 +48,14 @@ export function ImportFlow() {
       <Muted>{t('import.step1Help')}</Muted>
       <View style={styles.row}>
         <Button label={t('import.copyPrompt')} variant="secondary" onPress={copy} />
-        {copied && <Text style={styles.ok}>{t('import.copied')}</Text>}
+        {copied === 'ok' && <Text style={styles.ok}>{t('import.copied')}</Text>}
+        {copied === 'failed' && <Text style={styles.error}>{t('import.copyFailed')}</Text>}
       </View>
       <Field label={t('import.step2')} value={text} onChangeText={setText} multiline style={styles.paste} />
       {errors.length > 0 && (
         <View style={styles.errors} accessibilityRole="alert">
           <Text style={styles.errorTitle}>{t('import.errors')}</Text>
-          {errors.map((e) => <Text key={e} style={styles.error}>{e}</Text>)}
+          {errors.map((e, i) => <Text key={i} style={styles.error}>{e}</Text>)}
         </View>
       )}
       <Button label={t('import.createDraft')} onPress={create} busy={busy} disabled={!text.trim()} style={styles.left} />

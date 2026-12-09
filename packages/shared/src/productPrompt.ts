@@ -11,23 +11,38 @@ const replyNumber = z.preprocess((v) => {
   return n === null ? v : n;
 }, z.number().min(0));
 
+/** Null or blank text from a reply means "not given". */
+const blankToUndefined = (v: unknown) => (v === null || (typeof v === 'string' && !v.trim()) ? undefined : v);
+
+/** A reply's localized text: a null or blank language counts as missing, not as an error. */
+const replyText = z.preprocess(
+  (v) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blankToUndefined(x)]))
+    : v),
+  localizedTextSchema,
+);
+
 export const productReplySchema = z.object({
-  name: localizedTextSchema,
-  brand: z.string().trim().min(1).nullable().optional(),
+  name: replyText,
+  brand: z.preprocess(blankToUndefined, z.string().trim().optional()),
   per100g: z.object(
     Object.fromEntries(NUTRIENTS.map((n) => [n, replyNumber.nullable().optional()])) as Record<Nutrient, z.ZodOptional<z.ZodNullable<typeof replyNumber>>>,
   ),
-  gramsPerDl: replyNumber.pipe(z.number().positive()).nullable().optional(),
-  portions: z.array(z.object({ label: localizedTextSchema, grams: replyNumber.pipe(z.number().positive()) })).nullable().optional(),
+  /** 0 g/dl is no density: treated like null. */
+  gramsPerDl: z.preprocess((v) => (v === 0 || v === '0' ? null : v), replyNumber.pipe(z.number().positive()).nullable().optional()),
+  portions: z.array(z.object({ label: replyText, grams: replyNumber.pipe(z.number().positive()) })).nullable().optional(),
 });
 
-/** What an AI reply fills into the new-product form. Absent optional parts are undefined (the form keeps its value). */
+/**
+ * What an AI reply fills into the product form. Only what the reply actually gives is present:
+ * a part that is missing, null or empty is left out, so the form keeps what was typed there.
+ */
 export interface ProductDraft {
   name: { en?: string; fi?: string };
   brand?: string;
-  /** Every nutrient present; unknown ones are null, never 0. */
-  per100g: Record<Nutrient, number | null>;
-  gramsPerDl?: number | null;
+  /** Only nutrients the reply gives a number for; unknown ones are absent, never 0. */
+  per100g: Partial<Record<Nutrient, number>>;
+  gramsPerDl?: number;
   portions?: { label: { en?: string; fi?: string }; grams: number }[];
 }
 
@@ -41,15 +56,19 @@ export function parseProductReply(text: string): { ok: true; product: ProductDra
   const parsed = productReplySchema.safeParse(json);
   if (!parsed.success) return { ok: false, errors: formatIssues(parsed.error) };
   const d = parsed.data;
-  const per100g = Object.fromEntries(NUTRIENTS.map((n) => [n, d.per100g[n] ?? null])) as Record<Nutrient, number | null>;
+  const per100g: Partial<Record<Nutrient, number>> = {};
+  for (const n of NUTRIENTS) {
+    const v = d.per100g[n];
+    if (typeof v === 'number') per100g[n] = v;
+  }
   return {
     ok: true,
     product: {
       name: d.name,
       ...(d.brand ? { brand: d.brand } : {}),
       per100g,
-      ...(d.gramsPerDl !== undefined ? { gramsPerDl: d.gramsPerDl } : {}),
-      ...(d.portions ? { portions: d.portions } : {}),
+      ...(typeof d.gramsPerDl === 'number' ? { gramsPerDl: d.gramsPerDl } : {}),
+      ...(d.portions?.length ? { portions: d.portions } : {}),
     },
   };
 }

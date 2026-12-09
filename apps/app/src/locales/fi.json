@@ -196,6 +196,7 @@
     "step1": "1. Kopioi kehote",
     "step1Help": "Liitä se mihin tahansa chat-avustajaan ja perään reseptisi teksti.",
     "copyPrompt": "Kopioi kehote",
+    "copyFailed": "Kopiointi ei onnistunut. Selain esti leikepöydän.",
     "copied": "Kopioitu!",
     "step2": "2. Liitä vastaus",
     "createDraft": "Luo luonnos",
