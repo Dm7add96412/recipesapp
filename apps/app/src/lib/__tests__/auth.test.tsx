@@ -113,3 +113,15 @@ it('header hides the log in link on the login page and while the session loads',
   expect(screen.queryByText('Log in')).toBeNull();
   mockPathname = '/admin/products';
 });
+
+it('on a narrow phone the signed-in header shows icon-only buttons that keep their names', async () => {
+  const rn = require('react-native');
+  const spy = jest.spyOn(rn, 'useWindowDimensions').mockReturnValue({ width: 360, height: 780, scale: 1, fontScale: 1 });
+  useSession.mockReturnValue({ isAdmin: true, loading: false });
+  await render(<Header />);
+  expect(screen.queryByText('Sign out')).toBeNull();
+  expect(screen.queryByText('Admin')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  expect(screen.getByLabelText('Admin')).toBeTruthy();
+  spy.mockRestore();
+});

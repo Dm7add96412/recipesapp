@@ -19,6 +19,7 @@ import { Text as UiText } from '@/components/ui/text';
 import { Title, Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
 import { ConfirmDelete } from '../ConfirmDelete';
+import { Card } from '@/components/ui/card';
 
 const usedInSchema = z.object({ error: z.literal('food_in_use'), recipes: z.array(z.object({ slug: z.string(), title: z.record(z.string(), z.string()) })) });
 
@@ -93,12 +94,12 @@ export function ProductDetail({ food: initial, groups }: { food: FoodSummary; gr
       )}
       <GroupPicker food={food} groups={groups} onSaved={saved} />
       {usedIn && (
-        <View style={styles.used}>
+        <Card className="border-destructive/50 gap-1 p-3">
           <Text style={styles.usedTitle}>{t('product.usedIn')}</Text>
           {usedIn.map((r) => (
             <Link key={r.slug} href={`/recipes/${r.slug}`} style={styles.link}>{pickText(r.title, lang)?.text ?? r.slug}</Link>
           ))}
-        </View>
+        </Card>
       )}
     </View>
   );
@@ -111,7 +112,6 @@ const styles = StyleSheet.create({
   tr: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: colors.line },
   th: { fontFamily: fonts.serif, color: colors.ink },
   td: { fontFamily: fonts.serifBold, color: colors.ink },
-  used: { borderWidth: 1, borderColor: colors.rule, borderRadius: 4, padding: 10, gap: 4 },
   usedTitle: { fontWeight: '700', color: colors.rule },
   link: { color: colors.rule, textDecorationLine: 'underline' },
 });

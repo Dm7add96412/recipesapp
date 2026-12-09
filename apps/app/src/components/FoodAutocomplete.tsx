@@ -9,6 +9,9 @@ import { useLang } from '../lib/i18n';
 import { fold } from '../lib/text';
 import { LangBadge } from './LangBadge';
 import { colors, fonts } from '../theme';
+import { Badge } from '@/components/ui/badge';
+import { Text as UiText } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 
 type Row =
   | { kind: 'group'; group: GroupSummary }
@@ -97,9 +100,11 @@ function RowContent({ row, lang, t }: { row: Row; lang: 'en' | 'fi'; t: TFunctio
       <Text style={styles.name} numberOfLines={1}>{name?.text ?? '?'}</Text>
       {name?.isFallback && <LangBadge lang={name.lang} />}
       {row.kind === 'food' && row.food.brand && <Text style={styles.brand}>{row.food.brand}</Text>}
-      <Text style={[styles.badge, row.kind === 'food' && row.food.source === 'custom' && styles.badgeCustom]}>
-        {row.kind === 'group' ? t('filters.group') : t(`source.${row.food.source}`)}
-      </Text>
+      <Badge variant="outline" className={cn('ml-auto', row.kind === 'food' && row.food.source === 'custom' && 'border-ring')}>
+        <UiText className={cn('text-[11px]', row.kind === 'food' && row.food.source === 'custom' ? 'text-ring' : 'text-muted-foreground')}>
+          {row.kind === 'group' ? t('filters.group') : t(`source.${row.food.source}`)}
+        </UiText>
+      </Badge>
     </View>
   );
 }
@@ -107,13 +112,11 @@ function RowContent({ row, lang, t }: { row: Row; lang: 'en' | 'fi'; t: TFunctio
 const styles = StyleSheet.create({
   wrap: { position: 'relative', zIndex: 10 },
   spinner: { position: 'absolute', right: 10, top: 10 },
-  list: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, borderRadius: 4, marginTop: 2 },
+  list: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, borderRadius: 10, marginTop: 4, overflow: 'hidden' },
   row: { paddingHorizontal: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.parchment },
   rowActive: { backgroundColor: colors.parchment },
   rowInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flexShrink: 1, color: colors.ink, fontSize: 15 },
   brand: { color: colors.inkSoft, fontSize: 12 },
-  badge: { marginLeft: 'auto', fontSize: 11, color: colors.inkSoft, borderWidth: 1, borderColor: colors.line, borderRadius: 3, paddingHorizontal: 4 },
-  badgeCustom: { color: colors.rule, borderColor: colors.rule },
   newText: { color: colors.rule, fontStyle: 'italic' },
 });

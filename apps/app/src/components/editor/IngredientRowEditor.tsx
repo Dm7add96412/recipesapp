@@ -15,6 +15,9 @@ import { Icon } from '@/components/ui/icon';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react-native';
 import { LangBadge } from '../LangBadge';
 import { colors, fonts } from '../../theme';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const ALL: UnitTarget[] = (['g', 'kg', 'ml', 'dl', 'l', 'tsp', 'tbsp'] as const).map((unit) => ({ unit }));
 
@@ -44,7 +47,7 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
   const weightUnknown = !!line.food && !!line.unit && amount !== null && lineGrams(line) === null;
 
   return (
-    <View style={[styles.row, line.needsAttention && styles.attention]}>
+    <Card className={cn('gap-2 p-2.5', line.needsAttention && 'border-ring border-2')}>
       <View style={styles.top}>
         <Text style={styles.num}>{index + 1}.</Text>
         <View style={styles.flex}>
@@ -52,7 +55,7 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
             <View style={styles.chosen}>
               <Text style={styles.name}>{name?.text}</Text>
               {name?.isFallback && <LangBadge lang={name.lang} />}
-              <Text style={styles.source}>{t(`source.${line.food.source}`)}</Text>
+              <Badge variant="outline"><UiText className="text-muted-foreground text-[11px]">{t(`source.${line.food.source}`)}</UiText></Badge>
               <Button variant="ghost" size="sm" onPress={() => onChange({ food: null })}><Icon as={Pencil} /><UiText>{t('editor.change')}</UiText></Button>
             </View>
           ) : (
@@ -99,19 +102,16 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
       <LocalizedTextField label={t('editor.note')} value={line.note} onChange={(note) => onChange({ note })} />
       <NewProductDialog visible={creating !== null} initialName={creating ?? ''} onClose={() => setCreating(null)}
         onCreated={(f) => { setCreating(null); onChange(adoptFood(line, f)); }} />
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 8, padding: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 4, backgroundColor: colors.paper },
-  attention: { borderColor: colors.rule, borderWidth: 2 },
   top: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
   num: { fontFamily: fonts.serifBold, color: colors.rule, fontSize: 16, paddingTop: 8 },
   flex: { flex: 1 },
   chosen: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 6 },
   name: { fontFamily: fonts.serifBold, fontSize: 16, color: colors.ink },
-  source: { fontSize: 11, color: colors.inkSoft, borderWidth: 1, borderColor: colors.line, borderRadius: 3, paddingHorizontal: 4 },
   actions: { flexDirection: 'row', gap: 10, paddingTop: 6 },
   attentionBox: { gap: 6 },
   attentionText: { color: colors.rule, fontStyle: 'italic' },

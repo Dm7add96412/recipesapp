@@ -57,6 +57,10 @@ function DrawerContent({
             Platform.select({ web: 'animate-in slide-in-from-bottom duration-300' }),
             className,
           )}
+          // On a phone, focusing the first field on open would pop the keyboard up over the drawer.
+          // Keep focus off the inputs until the person taps one. (Web only; native ignores it.)
+          onOpenAutoFocus={(e: Event) => e.preventDefault()}
+          aria-describedby={undefined}
           {...props}>
           <View className="bg-border mx-auto mb-3 h-1.5 w-12 rounded-full" />
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4">

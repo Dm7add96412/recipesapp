@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Text as UiText } from '@/components/ui/text';
 import { Muted } from '../Typography';
 import { colors } from '../../theme';
+import { Card } from '@/components/ui/card';
 
 /** Copy-prompt flow for a new product: the reply only fills the form; nothing is saved here. */
 export function ProductAiPanel({ onFill }: { onFill(p: ProductDraft): void }) {
@@ -39,7 +40,7 @@ export function ProductAiPanel({ onFill }: { onFill(p: ProductDraft): void }) {
     setStatus(t('productAi.filled'));
   };
   return (
-    <View style={styles.box}>
+    <Card className="gap-2 p-3">
       <Text style={styles.title}>{t('productAi.open')}</Text>
       <Muted>{t('productAi.help')}</Muted>
       <Button variant="outline" onPress={copy} style={styles.left}><UiText>{t('import.copyPrompt')}</UiText></Button>
@@ -47,12 +48,11 @@ export function ProductAiPanel({ onFill }: { onFill(p: ProductDraft): void }) {
       <Button onPress={fill} disabled={!reply.trim()} style={styles.left}><UiText>{t('productAi.fill')}</UiText></Button>
       {errors.map((e, i) => <Text key={i} style={styles.error}>{e}</Text>)}
       {status && <Text style={styles.ok}>{status}</Text>}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { gap: 8, padding: 12, borderWidth: 1, borderColor: colors.line, borderRadius: 4, backgroundColor: colors.paper },
   title: { fontWeight: '700', color: colors.ink },
   left: { alignSelf: 'flex-start' },
   error: { color: colors.danger },
