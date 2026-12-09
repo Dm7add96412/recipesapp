@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
-import { FilterPanel } from '../FilterPanel';
+import { EquipmentSection, IngredientSection, NutrientSection } from '../filters/FilterSections';
 import * as api from '../../lib/api';
 import { i18n } from '../../lib/i18n';
 
@@ -10,23 +10,23 @@ afterEach(() => jest.useRealTimers());
 
 it('accepts decimal comma in nutrient inputs', async () => {
   const onChange = jest.fn();
-  await render(<FilterPanel value={{}} onChange={onChange} groups={groups} />);
+  await render(<NutrientSection kind="carbs" value={{}} onChange={onChange} />);
   await fireEvent.changeText(screen.getByLabelText('Carbs / serving (g) max'), '12,5');
   expect(onChange).toHaveBeenLastCalledWith({ carbsMax: 12.5 });
 });
 it('clearing a nutrient input removes the filter', async () => {
   const onChange = jest.fn();
-  await render(<FilterPanel value={{ kcalMax: 300 }} onChange={onChange} groups={groups} />);
+  await render(<NutrientSection kind="kcal" value={{ kcalMax: 300 }} onChange={onChange} />);
   await fireEvent.changeText(screen.getByLabelText('kcal / serving max'), '');
   expect(onChange).toHaveBeenLastCalledWith({});
 });
 it('adding an excluded group creates a chip and updates the filter', async () => {
   const onChange = jest.fn();
-  const { rerender } = await render(<FilterPanel value={{}} onChange={onChange} groups={groups} />);
+  const { rerender } = await render(<IngredientSection mode="exclude" value={{}} onChange={onChange} groups={groups} />);
   await fireEvent.changeText(screen.getByLabelText('Exclude'), 'eg');
   await fireEvent.press(screen.getByText('Chicken eggs'));
   expect(onChange).toHaveBeenLastCalledWith({ excludeGroups: [groups[0]!.id] });
-  await rerender(<FilterPanel value={{ excludeGroups: [groups[0]!.id] }} onChange={onChange} groups={groups} />);
+  await rerender(<IngredientSection mode="exclude" value={{ excludeGroups: [groups[0]!.id] }} onChange={onChange} groups={groups} />);
   expect(screen.getByLabelText('Remove Chicken eggs')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Remove Chicken eggs'));
   expect(onChange).toHaveBeenLastCalledWith({});
@@ -34,13 +34,13 @@ it('adding an excluded group creates a chip and updates the filter', async () =>
 });
 it('No cooking toggles noCooking', async () => {
   const onChange = jest.fn();
-  await render(<FilterPanel value={{}} onChange={onChange} groups={groups} />);
+  await render(<EquipmentSection value={{}} onChange={onChange} />);
   await fireEvent.press(screen.getByText('No cooking'));
   expect(onChange).toHaveBeenLastCalledWith({ noCooking: true });
 });
 it('equipment checkboxes toggle items', async () => {
   const onChange = jest.fn();
-  await render(<FilterPanel value={{ equipment: ['oven'] }} onChange={onChange} groups={groups} />);
+  await render(<EquipmentSection value={{ equipment: ['oven'] }} onChange={onChange} />);
   await fireEvent.press(screen.getByText('Oven'));
   expect(onChange).toHaveBeenLastCalledWith({});
   await fireEvent.press(screen.getByText('Microwave'));

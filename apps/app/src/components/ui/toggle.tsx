@@ -49,8 +49,8 @@ function Toggle({
         'text-sm text-foreground font-medium',
         props.pressed
           ? 'text-accent-foreground'
-          : Platform.select({ web: 'group-hover:text-muted-foreground' }),
-        className
+          : Platform.select({ web: 'group-hover:text-muted-foreground' })
+        // Not the caller's className: that styles the toggle box (background, border) and must not leak onto its text.
       )}>
       <TogglePrimitive.Root
         className={cn(

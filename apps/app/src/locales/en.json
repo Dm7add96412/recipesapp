@@ -14,7 +14,8 @@
     "confirmDelete": "Delete permanently?",
     "clear": "Clear",
     "close": "Close",
-    "logIn": "Log in"
+    "logIn": "Log in",
+    "done": "Done"
   },
   "lang": {
     "en": "English",
@@ -67,7 +68,8 @@
     "filters": "Filters",
     "filtersCount": "Filters ({{count}})",
     "search": "Search recipes",
-    "chill": "chill {{time}}"
+    "chill": "chill {{time}}",
+    "clearAll": "Clear all"
   },
   "filters": {
     "kcal": "kcal / serving",
@@ -82,7 +84,17 @@
     "include": "Must include",
     "exclude": "Exclude",
     "addIngredient": "Add ingredient or group",
-    "group": "group"
+    "group": "group",
+    "button": {
+      "kcal": "Calories",
+      "carbs": "Carbs",
+      "protein": "Protein",
+      "equipment": "Equipment",
+      "chill": "Chill time",
+      "total": "Total time",
+      "include": "Include",
+      "exclude": "Exclude"
+    }
   },
   "recipe": {
     "ingredients": "Ingredients",

@@ -14,7 +14,8 @@
     "confirmDelete": "Poistetaanko pysyvästi?",
     "clear": "Tyhjennä",
     "close": "Sulje",
-    "logIn": "Kirjaudu"
+    "logIn": "Kirjaudu",
+    "done": "Valmis"
   },
   "lang": {
     "en": "English",
@@ -67,7 +68,8 @@
     "filters": "Suodattimet",
     "filtersCount": "Suodattimet ({{count}})",
     "search": "Hae reseptejä",
-    "chill": "jäähdytys {{time}}"
+    "chill": "jäähdytys {{time}}",
+    "clearAll": "Tyhjennä kaikki"
   },
   "filters": {
     "kcal": "kcal / annos",
@@ -82,7 +84,17 @@
     "include": "Sisältää",
     "exclude": "Ei sisällä",
     "addIngredient": "Lisää raaka-aine tai ryhmä",
-    "group": "ryhmä"
+    "group": "ryhmä",
+    "button": {
+      "kcal": "Kalorit",
+      "carbs": "Hiilihydraatit",
+      "protein": "Proteiini",
+      "equipment": "Välineet",
+      "chill": "Jäähdytys",
+      "total": "Kokonaisaika",
+      "include": "Sisältää",
+      "exclude": "Ei sisällä"
+    }
   },
   "recipe": {
     "ingredients": "Ainekset",

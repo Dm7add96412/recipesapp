@@ -15,7 +15,7 @@ export function ToggleChip({ label, selected, onPress }: { label: string; select
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
-      className={cn('rounded-full bg-card px-3', selected && 'border-primary bg-primary web:hover:bg-primary/90')}>
+      className={cn('rounded-full bg-card px-3.5 sm:px-3.5', selected && 'border-primary bg-primary web:hover:bg-primary/90')}>
       <Text className={cn('text-sm', selected ? 'text-primary-foreground' : 'text-foreground')}>{label}</Text>
     </Toggle>
   );
