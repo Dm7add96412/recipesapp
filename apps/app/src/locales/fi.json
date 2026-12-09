@@ -129,8 +129,7 @@
     "groups": "Ryhmät",
     "recipes": "Reseptit",
     "missingTranslation": "Puuttuu {{langs}}",
-    "overview": "Yleiskatsaus",
-    "viewSite": "← Reseptit"
+    "overview": "Yleiskatsaus"
   },
   "editor": {
     "title": "Nimi",

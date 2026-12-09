@@ -129,8 +129,7 @@
     "groups": "Groups",
     "recipes": "Recipes",
     "missingTranslation": "Missing {{langs}}",
-    "overview": "Overview",
-    "viewSite": "← Recipes"
+    "overview": "Overview"
   },
   "editor": {
     "title": "Title",

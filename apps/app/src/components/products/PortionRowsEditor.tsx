@@ -7,6 +7,8 @@ import { Field } from '../Field';
 import { Button } from '@/components/ui/button';
 import { Text as UiText } from '@/components/ui/text';
 import { colors } from '../../theme';
+import { Plus } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 export function PortionRowsEditor({ rows, onChange, badRows = [] }: { rows: PortionRow[]; onChange(r: PortionRow[]): void; badRows?: number[] }) {
   const { t } = useTranslation();
@@ -29,7 +31,7 @@ export function PortionRowsEditor({ rows, onChange, badRows = [] }: { rows: Port
           {badRows.includes(i) && <Text style={styles.error}>{t('product.invalidNumber', { field: t('product.portionGrams') })}</Text>}
         </View>
       ))}
-      <Button variant="outline" onPress={() => onChange([...rows, { label: {}, gramsText: '' }])} style={styles.add}><UiText>{t('product.addPortion')}</UiText></Button>
+      <Button variant="outline" onPress={() => onChange([...rows, { label: {}, gramsText: '' }])} style={styles.add}><Icon as={Plus} /><UiText>{t('product.addPortion')}</UiText></Button>
     </View>
   );
 }

@@ -12,6 +12,9 @@ import { Text as UiText } from '@/components/ui/text';
 import { Heading, Muted } from '../Typography';
 import { colors, fonts } from '../../theme';
 import { ConfirmDelete } from '../ConfirmDelete';
+import { Pencil, Plus, Trash2 } from 'lucide-react-native';
+import { Card } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
 
 function GroupRow({ group, onChanged }: { group: GroupSummary; onChanged(): void }) {
   const { t } = useTranslation();
@@ -38,9 +41,11 @@ function GroupRow({ group, onChanged }: { group: GroupSummary; onChanged(): void
         <Text style={styles.name}>{label}</Text>
         <Muted>{t('groups.foods', { count: group.foodCount })}{group.fineliClass ? ` · Fineli ${group.fineliClass}` : ''}</Muted>
         <View style={styles.spacer} />
-        <Button accessibilityLabel={`${t('editor.change')} ${label}`} variant="outline" onPress={() => setEditing((e) => !e)}><UiText>{t('editor.change')}</UiText></Button>
+        <View className="flex-row gap-2">
+        <Button accessibilityLabel={`${t('editor.change')} ${label}`} variant="outline" size="sm" onPress={() => setEditing((e) => !e)}><Icon as={Pencil} /><UiText>{t('editor.change')}</UiText></Button>
         <ConfirmDelete title={t('app.confirmDelete')} description={t('groups.deleteConfirm', { count: group.foodCount })} onConfirm={remove}
-          trigger={<Button accessibilityLabel={`${t('app.delete')} ${label}`} variant="outline"><UiText>{t('app.delete')}</UiText></Button>} />
+          trigger={<Button accessibilityLabel={`${t('app.delete')} ${label}`} variant="outline" size="sm"><Icon as={Trash2} className="text-destructive" /><UiText className="text-destructive">{t('app.delete')}</UiText></Button>} />
+        </View>
       </View>
       {editing && (
         <View style={styles.edit}>
@@ -65,11 +70,11 @@ export function GroupsAdmin({ groups, onChanged }: { groups: GroupSummary[]; onC
   };
   return (
     <View style={styles.wrap}>
-      <View style={styles.newBox}>
+      <Card className="gap-3 p-4">
         <LocalizedTextField label={t('groups.name')} value={name} onChange={setName} />
-        <Button onPress={create} disabled={!cleanText(name)} style={styles.left}><UiText>{t('groups.new')}</UiText></Button>
+        <Button onPress={create} disabled={!cleanText(name)} style={styles.left}><Icon as={Plus} /><UiText>{t('groups.new')}</UiText></Button>
         {error && <Text style={styles.warn}>{t('app.error')}</Text>}
-      </View>
+      </Card>
       <Heading>{t('admin.groups')}</Heading>
       {groups.map((g) => <GroupRow key={g.id} group={g} onChanged={onChanged} />)}
     </View>
@@ -78,13 +83,11 @@ export function GroupsAdmin({ groups, onChanged }: { groups: GroupSummary[]; onC
 
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
-  newBox: { gap: 8, padding: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 4, backgroundColor: colors.paper },
   group: { gap: 6, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   name: { fontFamily: fonts.serifBold, fontSize: 16, color: colors.ink },
   spacer: { flex: 1 },
   edit: { gap: 6 },
-  confirm: { gap: 6 },
   warn: { color: colors.danger },
   left: { alignSelf: 'flex-start' },
 });

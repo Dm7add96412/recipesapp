@@ -18,6 +18,8 @@ import { ToggleChip } from '../ToggleChip';
 import { Heading } from '../Typography';
 import { colors, fonts } from '../../theme';
 import { ConfirmDelete } from '../ConfirmDelete';
+import { Plus } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 export function RecipeEditor({ initial, recipeId, extra }: {
   initial?: RecipeDetail | ImportDraftWithMatches;
@@ -91,7 +93,7 @@ export function RecipeEditor({ initial, recipeId, extra }: {
         <IngredientRowEditor key={i} line={line} index={i} count={draft.lines.length}
           onChange={(p) => d.updateLine(i, p)} onRemove={() => d.removeLine(i)} onMove={(delta) => d.moveLine(i, delta)} />
       ))}
-      <Button variant="outline" onPress={d.addLine} style={styles.add}><UiText>{t('editor.addIngredient')}</UiText></Button>
+      <Button variant="outline" onPress={d.addLine} style={styles.add}><Icon as={Plus} /><UiText>{t('editor.addIngredient')}</UiText></Button>
       <NutritionPreview result={d.nutrition} />
 
       <Heading>{t('editor.steps')}</Heading>
@@ -109,7 +111,7 @@ export function RecipeEditor({ initial, recipeId, extra }: {
           </View>
         </View>
       ))}
-      <Button variant="outline" onPress={d.addStep} style={styles.add}><UiText>{t('editor.addStep')}</UiText></Button>
+      <Button variant="outline" onPress={d.addStep} style={styles.add}><Icon as={Plus} /><UiText>{t('editor.addStep')}</UiText></Button>
 
       <LocalizedTextField label={t('editor.notes')} value={draft.notes} onChange={d.setNotes} multiline />
       {extra?.(d)}

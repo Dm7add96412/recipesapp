@@ -10,6 +10,8 @@ import { Text as UiText } from '@/components/ui/text';
 import { ToggleChip } from '../ToggleChip';
 import { Heading } from '../Typography';
 import { colors } from '../../theme';
+import { Copy } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 /** Copy-prompt translation: only the draft changes, nothing is saved. */
 export function TranslationPromptPanel({ d }: { d: RecipeDraftApi }) {
@@ -44,7 +46,7 @@ export function TranslationPromptPanel({ d }: { d: RecipeDraftApi }) {
   return (
     <View style={styles.box}>
       <Heading>{t('translate.title')}</Heading>
-      <Button variant="outline" onPress={copy} style={styles.left}><UiText>{t('translate.copyPrompt')}</UiText></Button>
+      <Button variant="outline" onPress={copy} style={styles.left}><Icon as={Copy} /><UiText>{t('translate.copyPrompt')}</UiText></Button>
       <Field label={t('translate.paste')} value={answer} onChangeText={setAnswer} multiline />
       <View style={styles.row}>
         <ToggleChip label={t('translate.overwrite')} selected={overwrite} onPress={() => setOverwrite((o) => !o)} />

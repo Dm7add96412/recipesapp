@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Text as UiText } from '@/components/ui/text';
 import { Heading, Muted } from '../Typography';
 import { colors } from '../../theme';
+import { Copy } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 
 const matchResponse = z.object({ matches: z.array(importMatchResultSchema) });
 
@@ -48,7 +50,7 @@ export function ImportFlow() {
       <Heading>{t('import.step1')}</Heading>
       <Muted>{t('import.step1Help')}</Muted>
       <View style={styles.row}>
-        <Button variant="outline" onPress={copy}><UiText>{t('import.copyPrompt')}</UiText></Button>
+        <Button variant="outline" onPress={copy}><Icon as={Copy} /><UiText>{t('import.copyPrompt')}</UiText></Button>
         {copied === 'ok' && <Text style={styles.ok}>{t('import.copied')}</Text>}
         {copied === 'failed' && <Text style={styles.error}>{t('import.copyFailed')}</Text>}
       </View>
