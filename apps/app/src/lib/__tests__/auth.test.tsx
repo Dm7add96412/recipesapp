@@ -13,7 +13,10 @@ jest.mock('expo-router', () => {
   return {
     Redirect: ({ href }: { href: string }) => <RNText>{`redirect:${href}`}</RNText>,
     usePathname: () => mockPathname,
-    Link: ({ children, href }: { children: React.ReactNode; href: string }) => <RNText accessibilityHint={String(href)}>{children}</RNText>,
+    // asChild: the child (a Button) becomes the link, as in expo-router; the href lands in accessibilityHint for the test.
+    Link: ({ children, href, asChild }: { children: React.ReactElement; href: string; asChild?: boolean }) =>
+      asChild ? require('react').cloneElement(children, { accessibilityHint: String(href) })
+        : <RNText accessibilityHint={String(href)}>{children}</RNText>,
     router: { replace: jest.fn() },
   };
 });
@@ -90,7 +93,7 @@ it('header shows Admin and Sign out only when signed in', async () => {
   const { rerender } = await render(<Header />);
   expect(screen.queryByText('Admin')).toBeNull();
   expect(screen.queryByText('Sign out')).toBeNull();
-  expect(screen.getByText('Log in').props.accessibilityHint).toBe('/login');
+  expect(screen.getByRole('button', { name: 'Log in' }).props.accessibilityHint).toBe('/login');
   expect(screen.getByText('EN')).toBeTruthy();
   useSession.mockReturnValue({ isAdmin: true, loading: false });
   await rerender(<Header />);

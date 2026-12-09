@@ -1,7 +1,10 @@
-import { View, StyleSheet } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Link, usePathname, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { colors, fonts } from '../../theme';
+import { ArrowLeft } from 'lucide-react-native';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 
 type Section = 'overview' | 'new' | 'import' | 'products' | 'groups';
 
@@ -14,7 +17,10 @@ export function adminSection(path: string): Section {
   return 'overview';
 }
 
-/** Navigation bar shown on every admin page, so moving around never depends on the browser's back button. */
+/**
+ * Navigation bar shown on every admin page, so moving around never depends on the browser's back button.
+ * "Recipes" (back to the public site) sits apart on the left in red, so it doesn't read as one more tab.
+ */
 export function AdminNav() {
   const { t } = useTranslation();
   const current = adminSection(usePathname());
@@ -26,35 +32,28 @@ export function AdminNav() {
     { key: 'groups', href: '/admin/groups', label: t('admin.groups') },
   ];
   return (
-    <View style={styles.bar} accessibilityRole="tablist">
-      <Link href="/" style={styles.site}>{t('admin.viewSite')}</Link>
-      <View style={styles.items}>
+    // Pulled out to the scroll view's edges so it reads as a second header row, like the recipe filter bar.
+    <View className="bg-card border-border -mx-3 -mt-3 mb-3 flex-row items-center gap-3 border-b px-4 py-2">
+      <Link href="/" asChild>
+        <Button variant="outline" size="sm" accessibilityRole="link" className="border-ring web:hover:bg-ring/10">
+          <Icon as={ArrowLeft} className="text-ring" />
+          <Text className="text-ring">{t('admin.recipes')}</Text>
+        </Button>
+      </Link>
+      {/* One row; on a phone it scrolls sideways instead of wrapping. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1"
+        contentContainerClassName="grow flex-row justify-center gap-1" accessibilityRole="tablist">
         {items.map((i) => {
           const on = i.key === current;
           return (
-            <Link key={i.key} href={i.href} accessibilityRole="tab" accessibilityState={{ selected: on }}
-              style={[styles.item, on && styles.itemOn]}>
-              {i.label}
+            <Link key={i.key} href={i.href} asChild>
+              <Button variant={on ? 'default' : 'ghost'} size="sm" accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                <Text>{i.label}</Text>
+              </Button>
             </Link>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  // Pulled out to the scroll view's edges so it reads as a second header row, like the recipe filter bar.
-  bar: {
-    marginTop: -12, marginHorizontal: -12, marginBottom: 12, paddingHorizontal: 16, paddingVertical: 8,
-    backgroundColor: colors.paper, borderBottomWidth: 1, borderBottomColor: colors.line,
-    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 12,
-  },
-  site: { color: colors.rule, fontSize: 14, textDecorationLine: 'underline', fontFamily: fonts.serif },
-  items: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, flexShrink: 1, maxWidth: '100%' },
-  item: {
-    color: colors.ink, fontSize: 14, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 4,
-    borderWidth: 1, borderColor: colors.line, textDecorationLine: 'none',
-  } as never,
-  itemOn: { backgroundColor: colors.ink, borderColor: colors.ink, color: colors.parchment } as never,
-});

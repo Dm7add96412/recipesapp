@@ -110,11 +110,12 @@ function Button({ className, variant, size, busy, disabled, children, ...props }
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
         className={cn(disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
-        role="button"
+        // A caller may make the button a link or a tab (e.g. inside expo-router Link asChild).
+        role={props.role ?? (props.accessibilityRole ? undefined : 'button')}
         disabled={disabled || busy}
         aria-busy={!!busy}
-        accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
-        {...props}>
+        {...props}
+        accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy, ...props.accessibilityState }}>
         {showSpinner && typeof children !== 'function' ? (
           <>
             <View className="flex-row items-center gap-2 opacity-0">{children}</View>
