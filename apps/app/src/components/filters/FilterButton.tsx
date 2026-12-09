@@ -23,7 +23,15 @@ export function FilterButton({ label, title, count, active, wide, open, onOpenCh
   const { t } = useTranslation();
   // The popover keeps its own open state, so when the bar opens another filter, close this one through its trigger.
   const triggerRef = useRef<TriggerRef>(null);
-  useEffect(() => { if (wide && !open) triggerRef.current?.close(); }, [wide, open]);
+  const isOpen = useRef(false);
+  // Closing normally hands focus back to this trigger, which the newly opened filter would take as
+  // a click outside and close itself. Skip that hand-back when another filter is the reason we close.
+  const closingForOther = useRef(false);
+  useEffect(() => {
+    if (!wide || open || !isOpen.current) return;
+    closingForOther.current = true;
+    triggerRef.current?.close();
+  }, [wide, open]);
   const trigger = (
     <Button variant={active ? 'default' : 'outline'} size="sm" className="rounded-full">
       <Text>{label}</Text>
@@ -35,9 +43,12 @@ export function FilterButton({ label, title, count, active, wide, open, onOpenCh
   );
   if (wide) {
     return (
-      <Popover onOpenChange={onOpenChange}>
+      <Popover onOpenChange={(o) => { isOpen.current = o; onOpenChange(o); }}>
         <PopoverTrigger ref={triggerRef} asChild>{trigger}</PopoverTrigger>
-        <PopoverContent align="start" className={contentClassName ?? 'w-80'}>{children}</PopoverContent>
+        <PopoverContent align="start" className={contentClassName ?? 'w-80'}
+          onCloseAutoFocus={(e) => { if (closingForOther.current) { e.preventDefault(); closingForOther.current = false; } }}>
+          {children}
+        </PopoverContent>
       </Popover>
     );
   }
