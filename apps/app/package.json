@@ -87,6 +87,9 @@
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|@rn-primitives/.*|lucide-react-native|nativewind|react-native-css-interop)"
     ],
-    "testTimeout": 15000
+    "testTimeout": 15000,
+    "setupFiles": [
+      "./jest.setup.js"
+    ]
   }
 }

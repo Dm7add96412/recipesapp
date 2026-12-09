@@ -13,3 +13,8 @@ it('renders shadcn Button and Badge', async () => {
 it('cn merges conflicting Tailwind classes', () => {
   expect(cn('px-2', 'px-4')).toBe('px-4');
 });
+
+it('Badge has a success variant', async () => {
+  const { badgeVariants } = jest.requireActual('@/components/ui/badge');
+  expect(badgeVariants({ variant: 'success' })).toContain('bg-success');
+});

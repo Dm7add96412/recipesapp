@@ -1,7 +1,12 @@
 import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Platform, Pressable } from 'react-native';
+import * as React from 'react';
+import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
+import { colors } from '@/theme';
+
+/** Busy spells shorter than this show nothing, so a quick save doesn't make the button flash. */
+const SPINNER_DELAY_MS = 300;
 
 const buttonVariants = cva(
   cn(
@@ -88,16 +93,37 @@ const buttonTextVariants = cva(
   }
 );
 
-type ButtonProps = React.ComponentProps<typeof Pressable> & React.RefAttributes<typeof Pressable> & VariantProps<typeof buttonVariants>;
+type ButtonProps = React.ComponentProps<typeof Pressable> & React.RefAttributes<typeof Pressable> & VariantProps<typeof buttonVariants> & {
+  /** Working: not pressable; after 300 ms a spinner covers the label (the label keeps the width). */
+  busy?: boolean;
+};
 
-function Button({ className, variant, size, ...props }: ButtonProps) {
+function Button({ className, variant, size, busy, disabled, children, ...props }: ButtonProps) {
+  const [showSpinner, setShowSpinner] = React.useState(false);
+  React.useEffect(() => {
+    if (!busy) { setShowSpinner(false); return; }
+    const timer = setTimeout(() => setShowSpinner(true), SPINNER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [busy]);
+  const filled = variant === undefined || variant === null || variant === 'default' || variant === 'destructive';
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
-        className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
+        className={cn(disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
-        {...props}
-      />
+        disabled={disabled || busy}
+        aria-busy={!!busy}
+        accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
+        {...props}>
+        {showSpinner && typeof children !== 'function' ? (
+          <>
+            <View className="flex-row items-center gap-2 opacity-0">{children}</View>
+            <View testID="button-spinner" className="absolute bottom-0 left-0 right-0 top-0 items-center justify-center">
+              <ActivityIndicator size="small" color={filled ? colors.paper : colors.ink} />
+            </View>
+          </>
+        ) : children}
+      </Pressable>
     </TextClassContext.Provider>
   );
 }
