@@ -1,3 +1,5 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+    // The Jest tests and their config live in apps/app; the API uses Vitest and e2e/ uses Playwright.
+    "jest.rootPath": "apps/app"
 }
