@@ -1,6 +1,6 @@
 # shadcn/ui (React Native Reusables) across the app — design
 
-Date: 2026-12-09 · Status: awaiting approval
+Date: 2026-12-09 · Status: approved 2026-12-09
 
 ## Intent
 
@@ -11,8 +11,12 @@ Two visible changes come with it:
 1. **Admin bar:** "← Recipes" (back to the public site) becomes a button that looks clearly different from the section tabs beside it.
 2. **Main page filters:** every filter becomes a button in a row. Its options appear only when it is clicked: a popover on wide screens (like verkkokauppa.com's Brand / Price / Rating buttons), a drawer sliding up from the bottom on phones.
 
+The user's own words on the look: they want buttons, badges, dialogs and drawers to look **more modern and appealing**, with no plain, old-school link-buttons left. The palette stays; the controls get shadcn's modern treatment.
+
 ## Goals
 
+- Controls look modern: shadcn's softer rounded corners, subtle shadows on raised surfaces (cards, popovers, dialogs, drawer), clear hover/press/focus states, icons inside buttons where they help (arrow, plus, trash, check, filter chevron), pill-shaped badges.
+- **No underlined text acting as a button.** Every clickable "link-looking" action (Retry, Clear, View site, AI-prompt toggles, "Add portion" etc.) becomes a real button (`ghost`, `outline` or `link` variant with an icon). Plain underlined links remain only inside running text (e.g. "Used in:" recipe links, the Fineli credit).
 - NativeWind + React Native Reusables (RNR, the React Native port of shadcn/ui) set up in `apps/app`, themed with the cookbook palette.
 - The whole app moved to these components now, not screen by screen later.
 - The two visible changes above.
@@ -21,7 +25,7 @@ Two visible changes come with it:
 ## Non-goals
 
 - Dark mode (the config needs `darkMode: 'class'` to run, but no dark theme is designed).
-- A visual redesign beyond what the component swap brings. Fonts, palette, page layout and copy stay.
+- Changing the palette, fonts, page layout or copy. (The controls are restyled; the pages around them keep their structure.)
 - API or data changes.
 
 ## Anti-goals (a failure even if it works)
@@ -60,7 +64,7 @@ Two visible changes come with it:
   | card, popover | paper | | **accent** | **parchment** (spike used red; the hover text was unreadable) |
   | primary-foreground | parchment | | destructive | danger |
   | secondary | parchment | | border, input | line |
-  | ring | rule (red) | | radius | 0.375rem |
+  | ring | rule (red) | | radius | 0.625rem (shadcn default; softer, more modern than today's 4 px) |
 
   Plus one extra slot, `--success` (the `ok` green), for the Saved badge.
 - `nativewind-env.d.ts` (types + `declare module '*.css'`), `components.json`, `src/lib/utils.ts` (`cn`).
