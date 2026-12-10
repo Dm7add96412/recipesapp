@@ -41,16 +41,28 @@ export interface DraftIngredient {
 export type ImportDraft = Omit<ImportedRecipe, 'ingredients'> & { ingredients: DraftIngredient[] };
 
 export function extractJson(text: string): unknown {
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
-  const body = fenced?.[1] ?? text;
-  const start = body.indexOf('{');
-  const end = body.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new ImportParseError('no_json');
-  try {
-    return JSON.parse(body.slice(start, end + 1));
-  } catch {
-    throw new ImportParseError('invalid_json');
+  const fences = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((m) => m[1]!);
+  // One code block per recipe: read them all, as one list.
+  if (fences.length > 1) return fences.flatMap((f) => { const v = jsonIn(f); return Array.isArray(v) ? v : [v]; });
+  return jsonIn(fences[0] ?? text);
+}
+
+function jsonIn(body: string): unknown {
+  // An array (several recipes) or an object, whichever opens first. If the array span doesn't parse, it was
+  // a bracket in the prose ("Here it is [translated]: {...}"), so fall back to the object.
+  const span = (open: string, close: string) => {
+    const start = body.indexOf(open);
+    const end = body.lastIndexOf(close);
+    return start < 0 || end <= start ? null : { start, text: body.slice(start, end + 1) };
+  };
+  const arr = span('[', ']');
+  const obj = span('{', '}');
+  const candidates = [arr, obj].filter((c): c is { start: number; text: string } => !!c).sort((x, y) => x.start - y.start);
+  if (!candidates.length) throw new ImportParseError('no_json');
+  for (const c of candidates) {
+    try { return JSON.parse(c.text); } catch { /* try the next span */ }
   }
+  throw new ImportParseError('invalid_json');
 }
 
 export function formatIssues(error: z.ZodError): string[] {
@@ -82,13 +94,39 @@ export function readQuantity(text: string): { amount: number; unit: string | nul
   return Number.isFinite(amount) && amount > 0 ? { amount, unit: m[3] ?? null } : null;
 }
 
-export function parseImportedRecipe(text: string): { ok: true; draft: ImportDraft } | { ok: false; errors: string[] } {
-  let json: unknown;
+function readJson(text: string): { ok: true; json: unknown } | { ok: false; errors: string[] } {
   try {
-    json = extractJson(text);
+    return { ok: true, json: extractJson(text) };
   } catch (e) {
     return { ok: false, errors: [e instanceof ImportParseError && e.code === 'invalid_json' ? 'The text contains broken JSON.' : 'No JSON found in the text.'] };
   }
+}
+
+export function parseImportedRecipe(text: string): { ok: true; draft: ImportDraft } | { ok: false; errors: string[] } {
+  const read = readJson(text);
+  return read.ok ? toDraft(read.json) : read;
+}
+
+/**
+ * One recipe as an object, or several as an array. If any recipe is invalid nothing is imported, and with
+ * several recipes each error starts with "Recipe N: ".
+ */
+export function parseImportedRecipes(text: string): { ok: true; drafts: ImportDraft[] } | { ok: false; errors: string[] } {
+  const read = readJson(text);
+  if (!read.ok) return read;
+  const items = Array.isArray(read.json) ? read.json : [read.json];
+  if (!items.length) return { ok: false, errors: ['No recipes found in the answer.'] };
+  const drafts: ImportDraft[] = [];
+  const errors: string[] = [];
+  items.forEach((item, i) => {
+    const r = toDraft(item);
+    if (r.ok) drafts.push(r.draft);
+    else errors.push(...r.errors.map((e) => (items.length > 1 ? `Recipe ${i + 1}: ${e}` : e)));
+  });
+  return errors.length ? { ok: false, errors } : { ok: true, drafts };
+}
+
+function toDraft(json: unknown): { ok: true; draft: ImportDraft } | { ok: false; errors: string[] } {
   const parsed = importedRecipeSchema.safeParse(json);
   if (!parsed.success) return { ok: false, errors: formatIssues(parsed.error) };
   const ingredients = parsed.data.ingredients.map((ing): DraftIngredient => {

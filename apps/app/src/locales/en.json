@@ -5,6 +5,7 @@
     "signOut": "Sign out",
     "signIn": "Sign in",
     "back": "Back",
+    "skip": "Skip",
     "loading": "Loading…",
     "error": "Something went wrong.",
     "retry": "Try again",
@@ -213,6 +214,10 @@
     "copied": "Copied!",
     "step2": "2. Paste the answer",
     "createDraft": "Create draft",
+    "progress": "Recipe {{n}} of {{count}}",
+    "alreadySaved": "Already saved: {{n}} of {{count}}. Create draft continues with the rest.",
+    "allSaved": "Every recipe in this answer is already saved.",
+    "saved": "Saved “{{title}}”",
     "errors": "The answer doesn't fit the recipe format:"
   },
   "translate": {

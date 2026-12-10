@@ -44,6 +44,24 @@ it('shows a Back button next to Save only when the page gives one', async () => 
   expect(onBack).toHaveBeenCalled();
 });
 
+it('onSaved replaces opening the recipe page', async () => {
+  const onSaved = jest.fn();
+  apiSend.mockResolvedValue(valid());
+  await render(<RecipeEditor initial={valid()} onSaved={onSaved} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+  expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ slug: valid().slug }));
+  expect(mockReplace).not.toHaveBeenCalled();
+});
+
+it('shows Skip only when the page gives one', async () => {
+  const onSkip = jest.fn();
+  const { rerender } = await render(<RecipeEditor />);
+  expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+  await rerender(<><RecipeEditor onSkip={onSkip} /><PortalHost /><PortalHost name={SCREEN_FOOTER_HOST} /></>);
+  await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+  expect(onSkip).toHaveBeenCalled();
+});
+
 it('marks the other language missing once one language of a text is filled in', async () => {
   await render(<RecipeEditor />);
   await fireEvent.changeText(screen.getByLabelText('Title (EN)'), 'Pancakes');

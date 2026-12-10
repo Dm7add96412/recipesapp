@@ -22,13 +22,19 @@ import { ConfirmDelete } from '../ConfirmDelete';
 import { Plus } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 
-export function RecipeEditor({ initial, recipeId, extra, onBack }: {
+export function RecipeEditor({ initial, recipeId, extra, onBack, onSaved, onSkip, footerNote }: {
   initial?: RecipeDetail | ImportDraftWithMatches;
   recipeId?: string;
   /** Rendered under the editor (the translation panel, Task 21). */
   extra?: (d: RecipeDraftApi) => ReactNode;
   /** Shows a Back button next to Save that calls this. */
   onBack?: () => void;
+  /** Called with the saved recipe instead of opening its page (the import queue moves on). */
+  onSaved?: (saved: RecipeDetail) => void;
+  /** Shows a Skip button that calls this (the import queue drops this draft). */
+  onSkip?: () => void;
+  /** A line shown next to the buttons in the footer (the import queue's progress). */
+  footerNote?: string;
 }) {
   const { t } = useTranslation();
   const { lang } = useLang();
@@ -49,7 +55,8 @@ export function RecipeEditor({ initial, recipeId, extra, onBack }: {
         ? await apiSend('PUT', `/api/admin/recipes/${recipeId}`, check.input, recipeDetailSchema)
         : await apiSend('POST', '/api/admin/recipes', check.input, recipeDetailSchema);
       await queryClient.invalidateQueries();
-      router.replace(`/recipes/${saved.slug}`);
+      if (onSaved) onSaved(saved);
+      else router.replace(`/recipes/${saved.slug}`);
     } catch {
       setSaveError(t('app.error'));
     } finally {
@@ -133,6 +140,8 @@ export function RecipeEditor({ initial, recipeId, extra, onBack }: {
         <View style={styles.footer}>
           <Button onPress={save} busy={busy}><UiText>{t('app.save')}</UiText></Button>
           {onBack && <Button variant="outline" onPress={onBack} disabled={busy}><UiText>{t('app.back')}</UiText></Button>}
+          {onSkip && <Button variant="ghost" onPress={onSkip} disabled={busy}><UiText>{t('app.skip')}</UiText></Button>}
+          {footerNote && <Text style={styles.footerNote}>{footerNote}</Text>}
           {recipeId && (
             <ConfirmDelete title={t('app.confirmDelete')} description={pickText(draft.title, lang)?.text} onConfirm={remove}
               trigger={<Button variant="destructive" disabled={busy}><UiText>{t('app.delete')}</UiText></Button>} />
@@ -158,5 +167,6 @@ const styles = StyleSheet.create({
   errors: { borderWidth: 1, borderColor: colors.danger, borderRadius: 4, padding: 10, gap: 2 },
   errorsTitle: { fontWeight: '700', color: colors.danger },
   error: { color: colors.danger, paddingLeft: 8 },
-  footer: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
+  footer: { flexDirection: 'row', gap: 10, flexWrap: 'wrap', alignItems: 'center' },
+  footerNote: { color: colors.inkSoft, fontSize: 13 },
 });

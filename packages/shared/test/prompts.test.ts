@@ -14,6 +14,11 @@ it('import prompt asks for both languages and metric units only', () => {
 it('import prompt asks for the number of an approximate amount, with the wording in the note', () => {
   expect(buildImportPrompt()).toMatch(/approximate amount \("alle 0,5 tl"/i);
 });
+it('import prompt asks for a JSON array when there are several recipes', () => {
+  const p = buildImportPrompt();
+  expect(p).toMatch(/several recipes/i);
+  expect(p).toMatch(/JSON array/);
+});
 it('translation prompt embeds the texts', () => {
   const p = buildTranslationPrompt({ title: { en: 'Pancakes' }, steps: [{ fi: 'Sekoita.' }], ingredientNotes: [null] });
   expect(p).toContain('Pancakes'); expect(p).toContain('Sekoita.');

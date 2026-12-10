@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { extractJson, parseImportedRecipe } from '../src/importJson';
+import { extractJson, parseImportedRecipe, parseImportedRecipes } from '../src/importJson';
 
 it('extracts JSON wrapped in prose and code fences', () => {
   expect(extractJson('Here you go:\n```json\n{"a":1}\n```\nEnjoy!')).toEqual({ a: 1 });
@@ -67,4 +67,40 @@ it('reads a quantity left in the note when there is no amount', () => {
 it('still flags amounts it cannot read', () => {
   expect(oneIngredient({ amount: 'ripaus', unit: null })).toMatchObject({ amount: null, needsAttention: true, originalText: 'ripaus suola' });
   expect(oneIngredient({ amount: null, unit: null, note: { fi: 'maun mukaan' } })).toMatchObject({ amount: null, needsAttention: true });
+});
+
+const rec = (title: string, extra: Record<string, unknown> = {}) => ({
+  title: { en: title }, ingredients: [{ name: 'egg', amount: 1, unit: 'kpl' }], steps: [{ text: { en: 'Cook.' } }], ...extra,
+});
+
+it('parses an array of recipes in order', () => {
+  const r = parseImportedRecipes(JSON.stringify([rec('A'), rec('B')]));
+  expect(r.ok && r.drafts.map((d) => d.title.en)).toEqual(['A', 'B']);
+});
+it('still parses a single recipe object', () => {
+  const r = parseImportedRecipes(JSON.stringify(rec('Solo')));
+  expect(r.ok && r.drafts.map((d) => d.title.en)).toEqual(['Solo']);
+});
+it('finds an array inside prose and a code fence', () => {
+  const r = parseImportedRecipes('Here you go:\n```json\n' + JSON.stringify([rec('A'), rec('B')]) + '\n```\nEnjoy!');
+  expect(r.ok && r.drafts).toHaveLength(2);
+});
+it('names the recipe in errors and imports nothing when one is invalid', () => {
+  const r = parseImportedRecipes(JSON.stringify([rec('A'), rec('B', { ingredients: [] })]));
+  expect(r.ok).toBe(false);
+  if (r.ok) return;
+  expect(r.errors.some((e) => e.startsWith('Recipe 2: ingredients'))).toBe(true);
+  expect(r.errors.some((e) => e.startsWith('Recipe 1'))).toBe(false);
+});
+it('rejects an empty array', () => {
+  expect(parseImportedRecipes('[]')).toEqual({ ok: false, errors: ['No recipes found in the answer.'] });
+});
+it('reads a single object even when the prose before it has a bracket', () => {
+  const r = parseImportedRecipes('Here it is [translated]:\n' + JSON.stringify(rec('Solo')));
+  expect(r.ok && r.drafts.map((d) => d.title.en)).toEqual(['Solo']);
+});
+it('imports every fenced block when the AI sends one block per recipe', () => {
+  const text = 'First:\n```json\n' + JSON.stringify(rec('A')) + '\n```\nSecond:\n```json\n' + JSON.stringify(rec('B')) + '\n```';
+  const r = parseImportedRecipes(text);
+  expect(r.ok && r.drafts.map((d) => d.title.en)).toEqual(['A', 'B']);
 });

@@ -5,6 +5,7 @@
     "signOut": "Kirjaudu ulos",
     "signIn": "Kirjaudu",
     "back": "Takaisin",
+    "skip": "Ohita",
     "loading": "Ladataan…",
     "error": "Jokin meni vikaan.",
     "retry": "Yritä uudelleen",
@@ -213,6 +214,10 @@
     "copied": "Kopioitu!",
     "step2": "2. Liitä vastaus",
     "createDraft": "Luo luonnos",
+    "progress": "Resepti {{n}}/{{count}}",
+    "alreadySaved": "Jo tallennettu: {{n}}/{{count}}. Luo luonnos jatkaa lopuista.",
+    "allSaved": "Kaikki tämän vastauksen reseptit on jo tallennettu.",
+    "saved": "Tallennettu: {{title}}",
     "errors": "Vastaus ei sovi reseptimuotoon:"
   },
   "translate": {

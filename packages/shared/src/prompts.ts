@@ -37,6 +37,7 @@ export function buildImportPrompt(): string {
     '- Fill in "equipment" (any of: oven, microwave, stovetop, blender; empty list if no cooking is needed), "chillMinutes" (time in the fridge or resting) and "totalMinutes" when the text implies them.',
     '- "category" is either "salty" or "sweet".',
     '- Do not include nutrition values.',
+    '- If the text has several recipes, reply with a JSON array with one object per recipe, in the same order.',
     '- Reply with JSON only, in exactly this shape:',
     '',
     JSON.stringify(EXAMPLE, null, 2),
