@@ -23,6 +23,10 @@ if (!i18n.isInitialized) {
     interpolation: { escapeValue: false },
     returnNull: false,
   });
+} else {
+  // A dev reload re-runs this module with i18n already set up: load the current texts, so new keys show.
+  i18n.addResourceBundle('en', 'translation', en, true, true);
+  i18n.addResourceBundle('fi', 'translation', fi, true, true);
 }
 
 export function useLang(): { lang: Lang; setLang(l: Lang): void } {

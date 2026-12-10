@@ -45,13 +45,15 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
   const name = pickText(line.food?.name, lang);
   const amount = parseAmount(line.amountText);
   const weightUnknown = !!line.food && !!line.unit && amount !== null && lineGrams(line) === null;
-  // On an imported line with a product, say what the recipe left out, without flagging the whole row.
+  // An imported line with a product but no amount is flagged like a missing product, until an amount
+  // is typed. A missing unit only gets a small note at the unit choices.
   const imported = !!line.food && !!line.originalText;
   const amountMissing = imported && amount === null;
   const unitMissing = imported && amount !== null && !line.unit;
+  const flagged = line.needsAttention || amountMissing;
 
   return (
-    <Card testID="ingredient-row" className={cn('gap-2 p-2.5', line.needsAttention && 'border-ring bg-destructive/10 border-2')}>
+    <Card testID="ingredient-row" className={cn('gap-2 p-2.5', flagged && 'border-ring bg-destructive/10 border-2')}>
       <View style={styles.top}>
         <Text style={styles.num}>{index + 1}.</Text>
         <View style={styles.flex}>
@@ -72,6 +74,9 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
           <Button variant="ghost" size="icon" onPress={onRemove} accessibilityLabel={t('editor.remove')}><Icon as={Trash2} size={16} className="text-destructive" /></Button>
         </View>
       </View>
+      {amountMissing && (
+        <Text style={styles.attentionText}>{t('editor.needsAttention', { text: t('editor.amountMissing') })}</Text>
+      )}
       {line.needsAttention && line.originalText && (
         <View style={styles.attentionBox}>
           <Text style={styles.attentionText}>{t('editor.needsAttention', { text: line.originalText })}</Text>
@@ -88,7 +93,6 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
       <View style={styles.amountRow}>
         <View style={styles.amount}>
           <Field label={t('editor.amount')} value={line.amountText} inputMode="decimal" onChangeText={(v) => onChange({ amountText: v })} />
-          {amountMissing && <Text style={styles.warn}>{t('editor.amountMissing')}</Text>}
         </View>
         <View style={styles.flex}>
           <Text style={styles.label}>{t('editor.unit')}</Text>
