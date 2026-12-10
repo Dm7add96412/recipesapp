@@ -16,11 +16,20 @@ beforeEach(async () => { apiSend.mockReset(); mockReplace.mockReset(); await i18
 
 const valid = () => recipe({ ingredients: [{ position: 0, food: food({ id: '6f1c2c2e-6c53-4c38-9a8c-0f4f3d3c1a11' }), amount: 200, unit: 'g', portionKey: null, grams: 200, note: null }] });
 
-it('Save is disabled while the draft is invalid and the errors are listed', async () => {
+it('a new recipe shows no errors or missing marks until Save is pressed', async () => {
   await render(<RecipeEditor />);
-  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  expect(screen.queryByText('Title is required (English or Finnish)')).toBeNull();
+  expect(screen.queryAllByText(/missing/)).toHaveLength(0);
+  await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
   expect(screen.getByText('Title is required (English or Finnish)')).toBeTruthy();
   expect(screen.getByText('Add at least one ingredient')).toBeTruthy();
+  expect(apiSend).not.toHaveBeenCalled();
+});
+
+it('marks the other language missing once one language of a text is filled in', async () => {
+  await render(<RecipeEditor />);
+  await fireEvent.changeText(screen.getByLabelText('Title (EN)'), 'Pancakes');
+  expect(screen.getAllByText(/missing/)).toHaveLength(1);
 });
 
 it('saving an existing recipe PUTs it and opens the recipe page', async () => {

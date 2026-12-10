@@ -33,9 +33,12 @@ export function RecipeEditor({ initial, recipeId, extra }: {
   const { draft } = d;
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // The error list waits for the first Save press, so a new recipe doesn't open full of complaints.
+  const [triedSave, setTriedSave] = useState(false);
   const check = d.toInput();
 
   const save = async () => {
+    setTriedSave(true);
     if (!check.ok) return;
     setBusy(true); setSaveError(null);
     try {
@@ -116,7 +119,7 @@ export function RecipeEditor({ initial, recipeId, extra }: {
       <LocalizedTextField label={t('editor.notes')} value={draft.notes} onChange={d.setNotes} multiline />
       {extra?.(d)}
 
-      {!check.ok && (
+      {triedSave && !check.ok && (
         <View style={styles.errors} accessibilityRole="alert">
           <Text style={styles.errorsTitle}>{t('editor.errors')}</Text>
           {check.errors.map((e) => <Text key={e} style={styles.error}>{e}</Text>)}
@@ -124,7 +127,7 @@ export function RecipeEditor({ initial, recipeId, extra }: {
       )}
       {saveError && <Text style={styles.error}>{saveError}</Text>}
       <View style={styles.footer}>
-        <Button onPress={save} disabled={!check.ok} busy={busy}><UiText>{t('app.save')}</UiText></Button>
+        <Button onPress={save} busy={busy}><UiText>{t('app.save')}</UiText></Button>
         {recipeId && (
           <ConfirmDelete title={t('app.confirmDelete')} description={pickText(draft.title, lang)?.text} onConfirm={remove}
             trigger={<Button variant="destructive" disabled={busy}><UiText>{t('app.delete')}</UiText></Button>} />
