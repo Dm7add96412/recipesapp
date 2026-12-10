@@ -9,6 +9,7 @@ import { useLang } from '../../lib/i18n';
 import { LocalizedTextField } from '../editor/LocalizedTextField';
 import { Field } from '../Field';
 import { Button } from '@/components/ui/button';
+import { ScreenFooter } from '../ScreenFooter';
 import { Text as UiText } from '@/components/ui/text';
 import { Heading } from '../Typography';
 import { colors } from '../../theme';
@@ -30,11 +31,15 @@ export interface ProductFormProps {
   aiFill?: boolean;
   /** Extra buttons shown beside Save, on the same row (e.g. Delete on the edit view). */
   actions?: ReactNode;
+  /** Shows a Back button next to Save that calls this. */
+  onBack?: () => void;
+  /** Places the form's fields and its action bar; by default the bar goes to the screen footer. */
+  layout?: (fields: ReactNode, actionBar: ReactNode) => ReactNode;
   /** Shown at the start of the button row, e.g. a "Saved" badge. */
   status?: ReactNode;
 }
 
-export function ProductForm({ initialName, initial, onSubmit, submitError, aiFill, actions, status }: ProductFormProps) {
+export function ProductForm({ initialName, initial, onSubmit, submitError, aiFill, actions, status, onBack, layout }: ProductFormProps) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const [name, setName] = useState<LocalizedText>(initial?.name ?? (initialName ? { [lang]: initialName } : {}));
@@ -97,7 +102,7 @@ export function ProductForm({ initialName, initial, onSubmit, submitError, aiFil
     try { await onSubmit(parsed.data); } finally { setBusy(false); }
   };
 
-  return (
+  const fields = (
     <View style={styles.form}>
       {aiFill && <ProductAiPanel onFill={fillFrom} />}
       <LocalizedTextField label={t('product.name')} value={name} onChange={setName} />
@@ -115,14 +120,20 @@ export function ProductForm({ initialName, initial, onSubmit, submitError, aiFil
       <Field label={t('product.gramsPerDl')} value={gramsPerDl} onChangeText={setGramsPerDl} inputMode="decimal" error={errors.gramsPerDl} />
       <Heading>{t('product.portions')}</Heading>
       <PortionRowsEditor rows={portions} onChange={setPortions} badRows={badRows} />
-      {(errors.form || submitError) && <Text style={styles.error}>{errors.form ?? submitError}</Text>}
-      <View style={styles.actions}>
-        {status}
-        <Button onPress={submit} busy={busy}><UiText>{t('app.save')}</UiText></Button>
-        {actions}
-      </View>
     </View>
   );
+  const actionBar = (
+    <>
+      {(errors.form || submitError) && <Text style={styles.error}>{errors.form ?? submitError}</Text>}
+      <View testID="product-form-actions" style={styles.actions}>
+        <Button onPress={submit} busy={busy}><UiText>{t('app.save')}</UiText></Button>
+        {onBack && <Button variant="outline" onPress={onBack} disabled={busy}><UiText>{t('app.back')}</UiText></Button>}
+        {actions}
+        {status}
+      </View>
+    </>
+  );
+  return layout ? layout(fields, actionBar) : <>{fields}<ScreenFooter>{actionBar}</ScreenFooter></>;
 }
 
 const styles = StyleSheet.create({
@@ -130,5 +141,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: { flexBasis: 160, flexGrow: 1 },
   error: { color: colors.danger },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', alignItems: 'center', gap: 10 },
 });

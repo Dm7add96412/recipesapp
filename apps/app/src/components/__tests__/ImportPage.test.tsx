@@ -1,4 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react-native';
+import { PortalHost } from '@rn-primitives/portal';
+import { SCREEN_FOOTER_HOST } from '../ScreenFooter';
+// The draft editor's buttons go to the screen footer, which the app layout hosts.
+const render = (ui: React.ReactElement) => rtlRender(<>{ui}<PortalHost name={SCREEN_FOOTER_HOST} /></>);
 import * as Clipboard from 'expo-clipboard';
 import { ImportFlow } from '../editor/ImportFlow';
 import * as api from '../../lib/api';
@@ -39,6 +43,18 @@ it('creates a draft with matched and flagged ingredients (Review Focus 5)', asyn
   expect(screen.getByText('Needs attention: 1 ripaus suolaa')).toBeTruthy();
   expect(screen.getByPlaceholderText('Search ingredients')).toBeTruthy();
   expect(screen.getByDisplayValue('Cottage bowl')).toBeTruthy();
+});
+
+it('Back on the draft returns to the paste step with the pasted text kept', async () => {
+  apiSend.mockResolvedValue({ matches: [
+    { name: 'raejuusto', best: null, confident: false, alternatives: [] },
+    { name: 'suolaa', best: null, confident: false, alternatives: [] },
+  ] });
+  await render(<ImportFlow />);
+  await fireEvent.changeText(screen.getByLabelText('2. Paste the answer'), pasted);
+  await fireEvent.press(screen.getByRole('button', { name: 'Create draft' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Back' }));
+  expect(screen.getByLabelText('2. Paste the answer').props.value).toBe(pasted);
 });
 
 it('shows validation errors and keeps the pasted text', async () => {

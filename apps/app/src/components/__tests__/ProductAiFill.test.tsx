@@ -1,4 +1,12 @@
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { render as rtlRender, screen, fireEvent } from '@testing-library/react-native';
+import { PortalHost } from '@rn-primitives/portal';
+import { SCREEN_FOOTER_HOST } from '../ScreenFooter';
+// The form's buttons go to the screen footer, which the app layout hosts.
+const withFooter = (ui: React.ReactElement) => <>{ui}<PortalHost name={SCREEN_FOOTER_HOST} /></>;
+const render = async (ui: React.ReactElement) => {
+  const r = await rtlRender(withFooter(ui));
+  return { ...r, rerender: (u: React.ReactElement) => r.rerender(withFooter(u)) };
+};
 import * as Clipboard from 'expo-clipboard';
 import { ProductForm } from '../products/ProductForm';
 import { i18n } from '../../lib/i18n';

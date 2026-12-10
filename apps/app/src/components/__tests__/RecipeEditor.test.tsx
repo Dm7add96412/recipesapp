@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { PortalHost } from '@rn-primitives/portal';
+import { SCREEN_FOOTER_HOST } from '../ScreenFooter';
 import { IngredientRowEditor } from '../editor/IngredientRowEditor';
 import { ProductForm } from '../products/ProductForm';
 import type { DraftLine } from '../../hooks/useRecipeDraft';
@@ -94,7 +95,7 @@ it('creating a new product from the autocomplete fills the line', async () => {
 
 it('missing nutrients block product creation, missing optional ones do not', async () => {
   const onSubmit = jest.fn().mockResolvedValue(undefined);
-  await render(<ProductForm initialName="Protein powder" onSubmit={onSubmit} />);
+  await render(<><ProductForm initialName="Protein powder" onSubmit={onSubmit} /><PortalHost name={SCREEN_FOOTER_HOST} /></>);
   for (const [label, v] of [['Protein', '80'], ['Carbohydrates', '5'], ['Fat', '2,5']] as const) {
     await fireEvent.changeText(screen.getByLabelText(`${label} (per 100 g)`), v);
   }

@@ -1,5 +1,6 @@
 import { render as rtlRender, screen, fireEvent, within } from '@testing-library/react-native';
 import { PortalHost } from '@rn-primitives/portal';
+import { SCREEN_FOOTER_HOST } from '../ScreenFooter';
 import { ProductDetail } from '../products/ProductDetail';
 import { GroupsAdmin } from '../products/GroupsAdmin';
 import * as api from '../../lib/api';
@@ -13,7 +14,7 @@ jest.mock('expo-router', () => {
 });
 const apiSend = api.apiSend as jest.Mock;
 // Dialogs render into the app's portal host.
-const render = (ui: React.ReactElement) => rtlRender(<>{ui}<PortalHost /></>);
+const render = (ui: React.ReactElement) => rtlRender(<>{ui}<PortalHost /><PortalHost name={SCREEN_FOOTER_HOST} /></>);
 const confirmInDialog = async () => fireEvent.press(within(screen.getByTestId('confirm-delete')).getByRole('button', { name: 'Delete' }));
 const { ApiError } = jest.requireActual('../../lib/api');
 const ID = '6f1c2c2e-6c53-4c38-9a8c-0f4f3d3c1a11';

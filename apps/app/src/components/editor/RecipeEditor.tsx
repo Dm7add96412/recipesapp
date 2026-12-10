@@ -9,6 +9,7 @@ import { apiSend } from '../../lib/api';
 import { queryClient } from '../../lib/query';
 import { useRecipeDraft, type ImportDraftWithMatches, type RecipeDraftApi } from '../../hooks/useRecipeDraft';
 import { LocalizedTextField } from './LocalizedTextField';
+import { ScreenFooter } from '../ScreenFooter';
 import { IngredientRowEditor } from './IngredientRowEditor';
 import { NutritionPreview } from './NutritionPreview';
 import { Field } from '../Field';
@@ -21,11 +22,13 @@ import { ConfirmDelete } from '../ConfirmDelete';
 import { Plus } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 
-export function RecipeEditor({ initial, recipeId, extra }: {
+export function RecipeEditor({ initial, recipeId, extra, onBack }: {
   initial?: RecipeDetail | ImportDraftWithMatches;
   recipeId?: string;
   /** Rendered under the editor (the translation panel, Task 21). */
   extra?: (d: RecipeDraftApi) => ReactNode;
+  /** Shows a Back button next to Save that calls this. */
+  onBack?: () => void;
 }) {
   const { t } = useTranslation();
   const { lang } = useLang();
@@ -119,20 +122,23 @@ export function RecipeEditor({ initial, recipeId, extra }: {
       <LocalizedTextField label={t('editor.notes')} value={draft.notes} onChange={d.setNotes} multiline />
       {extra?.(d)}
 
-      {triedSave && !check.ok && (
-        <View style={styles.errors} accessibilityRole="alert">
-          <Text style={styles.errorsTitle}>{t('editor.errors')}</Text>
-          {check.errors.map((e) => <Text key={e} style={styles.error}>{e}</Text>)}
-        </View>
-      )}
-      {saveError && <Text style={styles.error}>{saveError}</Text>}
-      <View style={styles.footer}>
-        <Button onPress={save} busy={busy}><UiText>{t('app.save')}</UiText></Button>
-        {recipeId && (
-          <ConfirmDelete title={t('app.confirmDelete')} description={pickText(draft.title, lang)?.text} onConfirm={remove}
-            trigger={<Button variant="destructive" disabled={busy}><UiText>{t('app.delete')}</UiText></Button>} />
+      <ScreenFooter>
+        {triedSave && !check.ok && (
+          <View style={styles.errors} accessibilityRole="alert">
+            <Text style={styles.errorsTitle}>{t('editor.errors')}</Text>
+            {check.errors.map((e) => <Text key={e} style={styles.error}>{e}</Text>)}
+          </View>
         )}
-      </View>
+        {saveError && <Text style={styles.error}>{saveError}</Text>}
+        <View style={styles.footer}>
+          <Button onPress={save} busy={busy}><UiText>{t('app.save')}</UiText></Button>
+          {onBack && <Button variant="outline" onPress={onBack} disabled={busy}><UiText>{t('app.back')}</UiText></Button>}
+          {recipeId && (
+            <ConfirmDelete title={t('app.confirmDelete')} description={pickText(draft.title, lang)?.text} onConfirm={remove}
+              trigger={<Button variant="destructive" disabled={busy}><UiText>{t('app.delete')}</UiText></Button>} />
+          )}
+        </View>
+      </ScreenFooter>
     </View>
   );
 }

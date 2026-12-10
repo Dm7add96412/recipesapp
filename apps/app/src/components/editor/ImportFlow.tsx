@@ -26,7 +26,8 @@ export function ImportFlow() {
   const [busy, setBusy] = useState(false);
   const [initial, setInitial] = useState<ImportDraftWithMatches | null>(null);
 
-  if (initial) return <RecipeEditor initial={initial} extra={(d) => <TranslationPromptPanel d={d} />} />;
+  // Back returns to the paste step; the pasted text is still there.
+  if (initial) return <RecipeEditor initial={initial} onBack={() => setInitial(null)} extra={(d) => <TranslationPromptPanel d={d} />} />;
 
   const copy = async () => {
     try { await Clipboard.setStringAsync(buildImportPrompt()); setCopied('ok'); } catch { setCopied('failed'); }

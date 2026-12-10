@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { router } from 'expo-router';
 import { PageFrame } from '../../../components/PageFrame';
 import { Title } from '../../../components/Typography';
 import { RecipeEditor } from '../../../components/editor/RecipeEditor';
@@ -9,7 +10,8 @@ export default function NewRecipe() {
   return (
     <PageFrame>
       <Title>{t('admin.newRecipe')}</Title>
-      <RecipeEditor extra={(d) => <TranslationPromptPanel d={d} />} />
+      <RecipeEditor extra={(d) => <TranslationPromptPanel d={d} />}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/admin'))} />
     </PageFrame>
   );
 }

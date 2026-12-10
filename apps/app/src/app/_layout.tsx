@@ -7,6 +7,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { QueryProvider } from '../lib/query';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
+import { SCREEN_FOOTER_HOST } from '../components/ScreenFooter';
 import { colors } from '../theme';
 import { registerServiceWorker } from '../lib/serviceWorker';
 
@@ -23,6 +24,8 @@ export default function RootLayout() {
           <Slot />
           <Footer />
         </ScrollView>
+        {/* Forms put their action bar here, fixed below the scrolling page. */}
+        <PortalHost name={SCREEN_FOOTER_HOST} />
       </View>
       <PortalHost />
     </QueryProvider>
