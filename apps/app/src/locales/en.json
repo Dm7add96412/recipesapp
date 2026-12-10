@@ -59,6 +59,7 @@
     "perServing": "Per serving",
     "wholeRecipe": "Whole recipe",
     "breakdown": "By ingredient",
+    "col": { "ingredient": "Ingredient", "kcal": "Energy", "protein": "Protein", "carbs": "Carbs", "fat": "Fat", "salt": "Salt", "total": "Total" },
     "missingTitle": "Not counted",
     "noGrams": "{{line}}: weight unknown",
     "missingNutrients": "{{line}}: {{nutrients}} unknown"

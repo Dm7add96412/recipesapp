@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { NUTRIENTS, calculateNutrition, pickText, type Nutrient, type RecipeDetail } from '@recipes/shared';
 import { useLang } from '../../lib/i18n';
@@ -10,11 +10,17 @@ import { colors, fonts } from '../../theme';
 
 const unitOf = (n: Nutrient) => (n === 'kcal' ? 'kcal' : 'g');
 const digitsOf = (n: Nutrient) => (n === 'kcal' ? 0 : n === 'salt' ? 2 : 1);
+/** Columns of the by-ingredient table. */
+const COLUMNS = ['kcal', 'protein', 'carbs', 'fat', 'salt'] as const;
+/** Narrowest the by-ingredient table gets; below this it scrolls sideways. */
+const GRID_MIN_WIDTH = 420;
 
 export function NutritionTab({ recipe }: { recipe: RecipeDetail }) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const [whole, setWhole] = useState(false);
+  // The table needs a definite width so long ingredient names wrap instead of widening the scroll area.
+  const [boxWidth, setBoxWidth] = useState(0);
   const result = calculateNutrition(recipe.ingredients.map((i) => ({ grams: i.grams, per100g: i.food.per100g })), recipe.servings);
   const values = whole ? result.total : result.perServing;
   const fmt = (n: Nutrient, v: number) => `${formatNumber(v, lang, digitsOf(n))} ${unitOf(n)}`;
@@ -60,12 +66,44 @@ export function NutritionTab({ recipe }: { recipe: RecipeDetail }) {
 
       <View>
         <Text style={styles.h}>{t('nutrition.breakdown')}</Text>
-        {result.perLine.map((line, i) => (
-          <Text key={i} style={styles.breakdown}>
-            {lineLabel(i)} · {(['kcal', 'protein', 'carbs', 'fat'] as const)
-              .map((n) => `${t(`nutrients.${n}`).toLowerCase()} ${line[n] === null ? '?' : fmt(n, line[n]!)}`).join(', ')}
-          </Text>
-        ))}
+        {/* Follows the per serving / whole recipe choice. Scrolls sideways when the screen is too narrow. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} onLayout={(e) => setBoxWidth(e.nativeEvent.layout.width)}>
+          <View style={[styles.grid, { width: Math.max(boxWidth, GRID_MIN_WIDTH) }]}>
+            <View style={[styles.gRow, styles.gHead]}>
+              <Text style={[styles.gName, styles.gHeadText]}>{t('nutrition.col.ingredient')}</Text>
+              {COLUMNS.map((n) => (
+                <View key={n} style={styles.gNum}>
+                  <Text style={[styles.gHeadText, styles.right]}>{t(`nutrition.col.${n}`)}</Text>
+                  <Text style={[styles.gUnit, styles.right]}>{unitOf(n)}</Text>
+                </View>
+              ))}
+            </View>
+            {result.perLine.map((line, i) => (
+              <View key={i} style={styles.gRow}>
+                <Text style={[styles.gName, styles.gCell]}>{lineLabel(i)}</Text>
+                {COLUMNS.map((n) => {
+                  const v = line[n];
+                  return (
+                    <Text key={n} testID={`breakdown-${i}-${n}`} style={[styles.gNum, styles.gCell, styles.right]}>
+                      {v === null ? '–' : formatNumber(whole ? v : v / recipe.servings, lang, digitsOf(n))}
+                    </Text>
+                  );
+                })}
+              </View>
+            ))}
+            <View style={[styles.gRow, styles.gTotal]}>
+              <Text style={[styles.gName, styles.gTotalText]}>{t('nutrition.col.total')}</Text>
+              {COLUMNS.map((n) => {
+                const v = formatNumber(values[n], lang, digitsOf(n));
+                return (
+                  <Text key={n} testID={`breakdown-total-${n}`} style={[styles.gNum, styles.gTotalText, styles.right]}>
+                    {result.incomplete.includes(n) ? `≥ ${v}` : v}
+                  </Text>
+                );
+              })}
+            </View>
+          </View>
+        </ScrollView>
       </View>
     </View>
   );
@@ -83,5 +121,15 @@ const styles = StyleSheet.create({
   incomplete: { fontSize: 11, color: colors.rule, fontStyle: 'italic' },
   h: { fontFamily: fonts.serifBold, fontSize: 15, color: colors.ink, marginBottom: 6 },
   missing: { color: colors.rule, fontSize: 14, marginBottom: 2 },
-  breakdown: { color: colors.inkSoft, fontSize: 13, marginBottom: 3 },
+  grid: { borderTopWidth: 2, borderBottomWidth: 2, borderColor: colors.ink },
+  gRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: colors.line },
+  gHead: { alignItems: 'flex-end' },
+  gTotal: { borderBottomWidth: 0 },
+  gName: { flex: 1 },
+  gNum: { width: 54 },
+  right: { textAlign: 'right' },
+  gHeadText: { fontFamily: fonts.serifBold, fontSize: 13, color: colors.ink },
+  gUnit: { fontSize: 11, color: colors.inkSoft },
+  gCell: { fontSize: 13, color: colors.ink },
+  gTotalText: { fontFamily: fonts.serifBold, fontSize: 13, color: colors.ink },
 });

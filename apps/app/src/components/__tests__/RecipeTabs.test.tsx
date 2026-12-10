@@ -44,6 +44,33 @@ it('Nutrition tab toggles between per serving and whole recipe', async () => {
   expect(screen.getByText('200 kcal')).toBeTruthy();
 });
 
+const cell = (id: string) => screen.getByTestId(id).props.children;
+
+it('Nutrition tab shows a by-ingredient table with columns that follows per serving / whole recipe', async () => {
+  await render(<NutritionTab recipe={recipe()} />);
+  expect(screen.getByText('Ingredient')).toBeTruthy(); expect(screen.getByText('Carbs')).toBeTruthy(); expect(screen.getByText('Total')).toBeTruthy();
+  for (const h of ['Energy', 'Protein', 'Fat', 'Salt']) expect(screen.getAllByText(h)).toHaveLength(2); // summary table + column
+  expect(screen.getByText('200 g Cheese')).toBeTruthy();
+  // 200 g at 100 kcal, 10 g protein, 5 g carbs, 4 g fat, 0.5 g salt per 100 g; 2 servings.
+  expect(['kcal', 'protein', 'carbs', 'fat', 'salt'].map((n) => cell(`breakdown-0-${n}`))).toEqual(['100', '10', '5', '4', '0.5']);
+  expect(cell('breakdown-total-kcal')).toBe('100');
+  await fireEvent.press(screen.getByText('Whole recipe'));
+  expect(['kcal', 'protein', 'carbs', 'fat', 'salt'].map((n) => cell(`breakdown-0-${n}`))).toEqual(['200', '20', '10', '8', '1']);
+  expect(cell('breakdown-total-salt')).toBe('1');
+});
+
+it('Nutrition table shows – for a value it cannot count and ≥ in an incomplete total', async () => {
+  const almond = food({ name: { en: 'Almond flour' } });
+  const r = recipe({ servings: 1, ingredients: [
+    { position: 0, food: almond, amount: 2, unit: 'dl', portionKey: null, grams: null, note: null },
+    { position: 1, food: food(), amount: 100, unit: 'g', portionKey: null, grams: 100, note: null },
+  ] });
+  await render(<NutritionTab recipe={r} />);
+  expect(cell('breakdown-0-kcal')).toBe('–');
+  expect(cell('breakdown-1-kcal')).toBe('100');
+  expect(cell('breakdown-total-kcal')).toBe('≥ 100');
+});
+
 it('shows a language badge for fallback step text', async () => {
   await render(<StepsTab recipe={recipe({ steps: [{ position: 0, text: { fi: 'Sekoita.' }, timerMinutes: null }] })} />);
   expect(screen.getByText('Sekoita.')).toBeTruthy();

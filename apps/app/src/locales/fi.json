@@ -59,6 +59,7 @@
     "perServing": "Annosta kohden",
     "wholeRecipe": "Koko resepti",
     "breakdown": "Raaka-aineittain",
+    "col": { "ingredient": "Raaka-aine", "kcal": "Energia", "protein": "Proteiini", "carbs": "Hiilihydr.", "fat": "Rasva", "salt": "Suola", "total": "Yhteensä" },
     "missingTitle": "Ei laskettu",
     "noGrams": "{{line}}: paino tuntematon",
     "missingNutrients": "{{line}}: {{nutrients}} tuntematon"
