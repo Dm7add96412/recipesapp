@@ -19,7 +19,8 @@ export function adminImportRoutes(deps: AppDeps) {
       matches.push({
         name,
         best: best ? strip(best) : null,
-        confident: !!best && (best.matchKind === 'exact' || best.matchKind === 'prefix'),
+        // Filled in when the name is the food's name, its start, a whole word in it or the end of a compound word.
+        confident: !!best && (best.matchKind === 'exact' || best.matchKind === 'prefix' || best.matchKind === 'word'),
         alternatives: rest.map(strip),
       });
     }

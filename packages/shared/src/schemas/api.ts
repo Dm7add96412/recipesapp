@@ -22,7 +22,7 @@ export const foodSummarySchema = z.object({
 });
 export type FoodSummary = z.infer<typeof foodSummarySchema>;
 
-export const matchKindSchema = z.enum(['exact', 'prefix', 'word', 'fuzzy']);
+export const matchKindSchema = z.enum(['exact', 'prefix', 'word', 'partial', 'fuzzy']);
 export type MatchKind = z.infer<typeof matchKindSchema>;
 export const foodSearchResultSchema = foodSummarySchema.extend({ matchKind: matchKindSchema, score: z.number() });
 export type FoodSearchResult = z.infer<typeof foodSearchResultSchema>;
