@@ -45,6 +45,10 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
   const name = pickText(line.food?.name, lang);
   const amount = parseAmount(line.amountText);
   const weightUnknown = !!line.food && !!line.unit && amount !== null && lineGrams(line) === null;
+  // On an imported line with a product, say what the recipe left out, without flagging the whole row.
+  const imported = !!line.food && !!line.originalText;
+  const amountMissing = imported && amount === null;
+  const unitMissing = imported && amount !== null && !line.unit;
 
   return (
     <Card testID="ingredient-row" className={cn('gap-2 p-2.5', line.needsAttention && 'border-ring bg-destructive/10 border-2')}>
@@ -84,6 +88,7 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
       <View style={styles.amountRow}>
         <View style={styles.amount}>
           <Field label={t('editor.amount')} value={line.amountText} inputMode="decimal" onChangeText={(v) => onChange({ amountText: v })} />
+          {amountMissing && <Text style={styles.warn}>{t('editor.amountMissing')}</Text>}
         </View>
         <View style={styles.flex}>
           <Text style={styles.label}>{t('editor.unit')}</Text>
@@ -97,6 +102,7 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
             {line.unit && <ToggleChip label={t('editor.clearUnit')} selected={false} onPress={() => onChange({ unit: null, portionKey: undefined })} />}
           </View>
           {weightUnknown && <Text style={styles.warn}>{t('editor.weightUnknown')}</Text>}
+          {unitMissing && <Text style={styles.warn}>{t('editor.unitMissing')}</Text>}
         </View>
       </View>
       <LocalizedTextField label={t('editor.note')} value={line.note} onChange={(note) => onChange({ note })} />

@@ -77,6 +77,21 @@ it('loads an import draft with matches: unconfident lines need attention and kee
   expect(result.current.draft.lines[1]).toMatchObject({ food: null, needsAttention: true, originalText: '2 kpl egg', candidates: [other] });
 });
 
+it('a found product is not flagged even when the amount could not be read', async () => {
+  const pepper = food({ name: { fi: 'Mustapippuri' } });
+  const initial = {
+    draft: {
+      title: { fi: 'Pippuri' }, intro: undefined, notes: undefined, servings: 1, ingredients: [
+        { name: 'mustapippuri', amount: null, unit: null, portionHint: null, note: null, needsAttention: true, originalText: 'mustapippuri' },
+      ],
+      steps: [{ text: { fi: 'Tee.' } }],
+    },
+    matches: [{ name: 'mustapippuri', best: pepper, confident: true, alternatives: [] }],
+  };
+  const { result } = await renderHook(() => useRecipeDraft(initial));
+  expect(result.current.draft.lines[0]).toMatchObject({ food: pepper, amountText: '', needsAttention: false });
+});
+
 it('moves and removes lines', async () => {
   const { result } = await filled();
   await act(async () => {

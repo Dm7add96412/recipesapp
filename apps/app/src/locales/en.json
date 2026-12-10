@@ -152,6 +152,8 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "weightUnknown": "weight unknown",
+    "amountMissing": "amount missing",
+    "unitMissing": "choose a unit",
     "needsAttention": "Needs attention: {{text}}",
     "chooseFood": "Choose an ingredient",
     "preview": "Nutrition preview",

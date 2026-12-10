@@ -51,6 +51,16 @@ it('a needs-attention line gets a light red card; a normal line does not', async
   expect(screen.getByTestId('ingredient-row').props.className).not.toMatch(/bg-destructive/);
 });
 
+it('an imported line with a product but no amount or unit gets a small note, not the red card', async () => {
+  const { rerender } = await render(<Harness initial={{ food: food(), amountText: '', unit: null, needsAttention: false, originalText: 'mustapippuri' }} />);
+  expect(screen.getByText('amount missing')).toBeTruthy();
+  expect(screen.getByTestId('ingredient-row').props.className).not.toMatch(/bg-destructive/);
+  await rerender(<Harness key="unit" initial={{ food: food(), amountText: '1', unit: null, needsAttention: false, originalText: '1 ripaus suola' }} />);
+  expect(screen.getByText('choose a unit')).toBeTruthy();
+  await rerender(<Harness key="manual" initial={{ food: food(), amountText: '', unit: null, needsAttention: false }} />);
+  expect(screen.queryByText('amount missing')).toBeNull();
+});
+
 it('creating a new product from the autocomplete fills the line', async () => {
   const onLine = jest.fn();
   apiGet.mockResolvedValue([]);

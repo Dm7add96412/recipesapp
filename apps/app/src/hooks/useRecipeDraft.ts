@@ -78,7 +78,9 @@ function fromInitial(initial?: RecipeDetail | ImportDraftWithMatches): Draft {
           unit,
           ...(unit === 'portion' ? { portionKey: portionKeyFor(food, ing.portionHint) } : {}),
           ...(ing.note ? { note: ing.note } : {}),
-          needsAttention: ing.needsAttention || !food,
+          // Only a missing product is flagged. A found product with an unreadable amount or unit gets a
+          // small note at the amount instead (see IngredientRowEditor).
+          needsAttention: !food,
           originalText: ing.originalText,
           importedName: ing.name,
           ...(candidates ? { candidates } : {}),

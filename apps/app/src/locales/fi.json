@@ -152,6 +152,8 @@
     "moveUp": "Siirrä ylös",
     "moveDown": "Siirrä alas",
     "weightUnknown": "paino tuntematon",
+    "amountMissing": "määrä puuttuu",
+    "unitMissing": "valitse yksikkö",
     "needsAttention": "Tarkista: {{text}}",
     "chooseFood": "Valitse raaka-aine",
     "preview": "Ravintoarvojen esikatselu",
