@@ -44,6 +44,13 @@ it('needs-attention line shows original text and candidate chips', async () => {
   expect(onLine).toHaveBeenLastCalledWith(expect.objectContaining({ food: egg, needsAttention: false }));
 });
 
+it('a needs-attention line gets a light red card; a normal line does not', async () => {
+  const { rerender } = await render(<Harness initial={{ food: null, amountText: '2', unit: null, needsAttention: true, originalText: '2 kpl egg' }} />);
+  expect(screen.getByTestId('ingredient-row').props.className).toMatch(/\bbg-destructive\/10\b/);
+  await rerender(<Harness key="ok" initial={{ food: food(), amountText: '1', unit: 'dl', needsAttention: false }} />);
+  expect(screen.getByTestId('ingredient-row').props.className).not.toMatch(/bg-destructive/);
+});
+
 it('creating a new product from the autocomplete fills the line', async () => {
   const onLine = jest.fn();
   apiGet.mockResolvedValue([]);

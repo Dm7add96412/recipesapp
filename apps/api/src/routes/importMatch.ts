@@ -19,8 +19,9 @@ export function adminImportRoutes(deps: AppDeps) {
       matches.push({
         name,
         best: best ? strip(best) : null,
-        // Filled in when the name is the food's name, its start, a whole word in it or the end of a compound word.
-        confident: !!best && (best.matchKind === 'exact' || best.matchKind === 'prefix' || best.matchKind === 'word'),
+        // Any real match is filled in, partial ones too: the owner reviews every import. Only a loose
+        // guess by similarity (e.g. "kurkuma" giving a juice) is left for the owner to pick.
+        confident: !!best && best.matchKind !== 'fuzzy',
         alternatives: rest.map(strip),
       });
     }

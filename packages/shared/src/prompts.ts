@@ -33,6 +33,7 @@ export function buildImportPrompt(): string {
     '- Use only these units: g, kg, ml, dl, l, tsp, tbsp, pcs. Cups, ounces and other non-metric units are not allowed: convert them to metric.',
     '- Ingredient "name" is a plain food name (e.g. "raejuusto", "egg"), without amounts or preparation words. Put extra details in "note".',
     '- If an amount is unknown (e.g. "a pinch"), use "amount": null and "unit": null.',
+    '- For an approximate amount ("alle 0,5 tl", "noin 2 dl", "1-2 rkl"), put the number in "amount" (for a range, the middle) and the unit in "unit", and keep the wording in "note" (e.g. "en": "less than", "fi": "alle").',
     '- Fill in "equipment" (any of: oven, microwave, stovetop, blender; empty list if no cooking is needed), "chillMinutes" (time in the fridge or resting) and "totalMinutes" when the text implies them.',
     '- "category" is either "salty" or "sweet".',
     '- Do not include nutrition values.',

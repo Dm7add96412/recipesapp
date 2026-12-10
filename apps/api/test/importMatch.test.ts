@@ -28,12 +28,12 @@ it('validates the body and needs admin', async () => {
   expect((await client(ctx.app).post('/api/admin/import/match', { names: ['a'] })).status).toBe(401);
 });
 
-it('fills in whole-word and compound-ending matches, and only suggests the rest', async () => {
+it('fills in exact, word and partial matches, and only suggests loose guesses', async () => {
   const res = await c.post('/api/admin/import/match', { names: ['suola', 'vehnäjauho', 'juustoraaste', 'pizzajuusto', 'juustokumina'] });
   const { matches } = await res.json() as any;
   expect(matches[0]).toMatchObject({ confident: true, best: { name: { fi: 'Ruokasuola, jodioitu' } } });
   expect(matches[1]).toMatchObject({ confident: true, best: { name: { fi: 'Jauho, vehnäjauho, puolikarkea' } } });
   expect(matches[2]).toMatchObject({ confident: true, best: { name: { fi: 'Kevyempi pizzajuustoraaste 17 %' } } });
-  expect(matches[3]).toMatchObject({ confident: false, best: { name: { fi: 'Kevyempi pizzajuustoraaste 17 %' } } });
+  expect(matches[3]).toMatchObject({ confident: true, best: { name: { fi: 'Kevyempi pizzajuustoraaste 17 %' } } });
   expect(matches[4].confident).toBe(false);
 });

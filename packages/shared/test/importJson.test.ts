@@ -33,3 +33,38 @@ it('reports missing JSON as an error, not a crash', () => {
   const r = parseImportedRecipe('I could not do that.');
   expect(r.ok).toBe(false);
 });
+
+const oneIngredient = (ing: Record<string, unknown>) => {
+  const r = parseImportedRecipe(JSON.stringify({ title: { fi: 'X' }, ingredients: [{ name: 'suola', ...ing }], steps: [{ text: { fi: 'Tee.' } }] }));
+  if (!r.ok) throw new Error(r.errors.join('\n'));
+  return r.draft.ingredients[0]!;
+};
+
+it.each([
+  ['alle 0,5', 'tl', 0.5, 'tsp'],
+  ['Alle 0,5 tl', null, 0.5, 'tsp'],
+  ['noin 2', 'dl', 2, 'dl'],
+  ['n. 2 dl', null, 2, 'dl'],
+  ['1-2', 'rkl', 1.5, 'tbsp'],
+  ['1–2 rkl', null, 1.5, 'tbsp'],
+  ['about 100', 'g', 100, 'g'],
+  ['less than 1/2 tsp', null, 0.5, 'tsp'],
+  ['½', 'tl', 0.5, 'tsp'],
+  ['0.5', 'tsp', 0.5, 'tsp'],
+])('reads the amount %j (unit %j) as %d %s', (amount, unit, n, u) => {
+  expect(oneIngredient({ amount, unit })).toMatchObject({ amount: n, unit: u, needsAttention: false });
+});
+
+it('reads a quantity left in the unit field', () => {
+  expect(oneIngredient({ amount: null, unit: 'alle 0,5 tl' })).toMatchObject({ amount: 0.5, unit: 'tsp', needsAttention: false });
+});
+
+it('reads a quantity left in the note when there is no amount', () => {
+  expect(oneIngredient({ amount: null, unit: null, note: { en: 'less than 0.5 tsp', fi: 'alle 0,5 tl' } }))
+    .toMatchObject({ amount: 0.5, unit: 'tsp', needsAttention: false, note: { fi: 'alle 0,5 tl' } });
+});
+
+it('still flags amounts it cannot read', () => {
+  expect(oneIngredient({ amount: 'ripaus', unit: null })).toMatchObject({ amount: null, needsAttention: true, originalText: 'ripaus suola' });
+  expect(oneIngredient({ amount: null, unit: null, note: { fi: 'maun mukaan' } })).toMatchObject({ amount: null, needsAttention: true });
+});

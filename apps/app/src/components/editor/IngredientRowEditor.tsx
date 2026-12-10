@@ -47,7 +47,7 @@ export function IngredientRowEditor({ line, index, count, onChange, onRemove, on
   const weightUnknown = !!line.food && !!line.unit && amount !== null && lineGrams(line) === null;
 
   return (
-    <Card className={cn('gap-2 p-2.5', line.needsAttention && 'border-ring border-2')}>
+    <Card testID="ingredient-row" className={cn('gap-2 p-2.5', line.needsAttention && 'border-ring bg-destructive/10 border-2')}>
       <View style={styles.top}>
         <Text style={styles.num}>{index + 1}.</Text>
         <View style={styles.flex}>
